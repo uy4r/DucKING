@@ -1,7 +1,6 @@
 using System.IO;
 using System.Text.Json;
 using DucKING.Core;
-using Microsoft.Win32;
 
 namespace DucKING.Modules.Dpi;
 
@@ -41,8 +40,8 @@ public static class ProxiFyre
     /// <exception cref="RebootRequiredException">Sürücü kuruldu ama yeniden başlatma olmadan yüklenemedi.</exception>
     public static void Install(int socksPort, bool includeBrowsers)
     {
-        EnsureVcRuntime();
-        var rebootNeeded = EnsurePacketFilterDriver();
+        var rebootNeeded = EnsureVcRuntime();
+        rebootNeeded |= EnsurePacketFilterDriver();
 
         Remove();
         CopyFiles();
@@ -80,19 +79,35 @@ public static class ProxiFyre
         ProcessRunner.Run("netsh.exe", $"advfirewall firewall delete rule name=\"{FirewallRule}\"", logFailure: false);
     }
 
-    /// <summary>socksify.dll, Visual C++ 2015-2022 çalışma zamanına (MSVCP140.dll) ihtiyaç duyar.</summary>
-    private static void EnsureVcRuntime()
+    /// <summary>
+    /// socksify.dll, Visual C++ 2015-2022 çalışma zamanına (MSVCP140.dll) ihtiyaç duyar ve yeni bir derleyiciyle
+    /// derlendiği için eski bir MSVCP140.dll ile açılışta çöker (AccessViolation, socksify_unmanaged.get_instance).
+    /// Yalnızca "kurulu mu?" diye bakmak yetmez: sürücü paketleri gibi programlar eski sürümleri (ör. 14.36) kurar.
+    /// Bu yüzden System32'deki MSVCP140.dll, paketteki kurulum dosyasının sürümüyle karşılaştırılır.
+    /// </summary>
+    /// <returns>Kurulum yeniden başlatma istediyse true (yeni DLL kullanımdaki eskinin yerine açılışta geçer).</returns>
+    private static bool EnsureVcRuntime()
     {
-        var installed = Reg.Read(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64", "Installed");
-        if (installed is int and 1) return;
+        var redist = Path.Combine(PrereqDir, "VC_redist.x64.exe");
+        var required = FileVersion(redist) ?? new Version(14, 44);
+        var current = FileVersion(Path.Combine(Environment.SystemDirectory, "msvcp140.dll"));
+        if (current >= required) return false;
 
-        Log.Info("Visual C++ çalışma zamanı kuruluyor…");
-        var result = ProcessRunner.Run(Path.Combine(PrereqDir, "VC_redist.x64.exe"), "/install /quiet /norestart", timeoutMs: 300_000);
+        Log.Info($"Visual C++ çalışma zamanı kuruluyor (mevcut: {current?.ToString() ?? "yok"}, gereken: {required})…");
+        var result = ProcessRunner.Run(redist, "/install /quiet /norestart", timeoutMs: 300_000);
         // 3010: yeniden başlatma gerekli, 1638: daha yeni sürüm zaten kurulu.
         if (result.ExitCode is not (0 or 3010 or 1638))
             throw new InvalidOperationException(Loc.T($"Visual C++ çalışma zamanı kurulamadı (kod {result.ExitCode}).",
                 $"Couldn't install the Visual C++ runtime (code {result.ExitCode}).",
                 $"Не удалось установить среду выполнения Visual C++ (код {result.ExitCode})."));
+        return result.ExitCode == 3010;
+    }
+
+    private static Version? FileVersion(string path)
+    {
+        if (!File.Exists(path)) return null;
+        var info = System.Diagnostics.FileVersionInfo.GetVersionInfo(path);
+        return new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
     }
 
     /// <returns>Kurulum yeniden başlatma istediyse true.</returns>
@@ -153,9 +168,13 @@ public static class ProxiFyre
     {
         try
         {
-            var latest = new DirectoryInfo(Path.Combine(InstallDir, "logs"))
-                .EnumerateFiles("*.txt").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault();
-            if (latest is null) return Loc.T("(ProxiFyre günlüğü yok)", "(no ProxiFyre log)", "(нет журнала ProxiFyre)");
+            // Günlük klasörü yoksa ProxiFyre günlük yazamadan çökmüştür (ör. eski Visual C++ çalışma zamanı).
+            var logs = new DirectoryInfo(Path.Combine(InstallDir, "logs"));
+            var latest = logs.Exists ? logs.EnumerateFiles("*.txt").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault() : null;
+            if (latest is null)
+                return Loc.T("ProxiFyre açılışta kapandı, günlük yazamadı. Ayrıntı için Olay Görüntüleyicisi > Uygulama günlüğüne bakın.",
+                    "ProxiFyre exited at startup before writing a log. See Event Viewer > Application log for details.",
+                    "ProxiFyre завершился при запуске, не записав журнал. Подробности: Просмотр событий > журнал «Приложение».");
             using var stream = new FileStream(latest.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             var lines = new StreamReader(stream).ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
             return string.Join('\n', lines.TakeLast(count).Select(l => l.TrimEnd()));
@@ -176,6 +195,6 @@ public static class ProxiFyre
 }
 
 public sealed class RebootRequiredException()
-    : Exception(Loc.T("Paket filtresi sürücüsü kuruldu. Bilgisayarı yeniden başlatın; ByeDPI açılışta otomatik çalışacak.",
-        "The packet filter driver was installed. Restart your PC; ByeDPI will start automatically at boot.",
-        "Драйвер фильтра пакетов установлен. Перезагрузите компьютер — ByeDPI запустится автоматически при включении."));
+    : Exception(Loc.T("Gerekli bileşenler (paket filtresi sürücüsü / Visual C++) kuruldu. Bilgisayarı yeniden başlatın; ByeDPI açılışta otomatik çalışacak.",
+        "Required components (packet filter driver / Visual C++) were installed. Restart your PC; ByeDPI will start automatically at boot.",
+        "Необходимые компоненты (драйвер фильтра пакетов / Visual C++) установлены. Перезагрузите компьютер — ByeDPI запустится автоматически при включении."));
