@@ -5,7 +5,7 @@ namespace DucKING.Core;
 public static class AppPaths
 {
     /// <summary>%ProgramData%\DucKING — servisler LocalSystem olarak çalıştığı için kullanıcı profili yerine burası kullanılır.</summary>
-    public static string DataDir { get; } = Path.Combine(
+    public static string DataDir { get; internal set; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "DucKING");
 
     public static string BackupFile => Path.Combine(DataDir, "backup.json");
@@ -19,6 +19,10 @@ public static class AppPaths
 
     public static void EnsureCreated()
     {
+        // Klasörün yerine başka yeri gösteren bir bağlantı konmuşsa kaldırılır; hedefi sonradan değiştirilebilir.
+        var root = new DirectoryInfo(DataDir);
+        if (IsElevated && root.Exists && root.Attributes.HasFlag(FileAttributes.ReparsePoint)) root.Delete();
+
         Directory.CreateDirectory(DataDir);
         Directory.CreateDirectory(Path.GetDirectoryName(LogFile)!);
 
@@ -28,11 +32,7 @@ public static class AppPaths
         if (!IsElevated) return;
         try
         {
-            if (!FolderSecurity.IsProtected(DataDir))
-            {
-                FolderSecurity.Protect(DataDir, allowUsersRead: true);
-                Log.Info("Veri klasörünün izinleri sıkılaştırıldı.");
-            }
+            FolderSecurity.EnsureProtected(DataDir);
         }
         catch (Exception ex)
         {

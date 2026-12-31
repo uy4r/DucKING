@@ -304,28 +304,40 @@ public static class DnsService
     public static void Restore()
     {
         var script = new StringBuilder();
+        var adapters = new List<NetAdapter>();
         foreach (var adapter in GetConfigurableAdapters())
         {
-            var key = $"dns|{adapter.Guid}";
-            var backedUp = BackupStore.TryGet(key, out var entry);
+            var backedUp = BackupStore.TryGet($"dns|{adapter.Guid}", out var entry);
             if (!backedUp && !adapter.IsConnected) continue; // DucKING'in hiç dokunmadığı bağlı olmayan adaptör
 
             string[] servers = [];
             if (backedUp && !string.IsNullOrWhiteSpace(entry.Data))
                 servers = entry.Data.Split([',', ' ', ';'], StringSplitOptions.RemoveEmptyEntries);
 
-            script.AppendLine(servers.Length == 0
-                ? $"Set-DnsClientServerAddress -InterfaceIndex {adapter.Index} -ResetServerAddresses"
-                : $"Set-DnsClientServerAddress -InterfaceIndex {adapter.Index} -ServerAddresses @({string.Join(",", servers.Select(ProcessRunner.PsQuote))})");
-
-            ClearInterfaceDoh(adapter.Guid);
-            BackupStore.Forget(key);
+            var command = $"Set-DnsClientServerAddress -InterfaceIndex {adapter.Index} " + (servers.Length == 0
+                ? "-ResetServerAddresses"
+                : $"-ServerAddresses @({string.Join(",", servers.Select(ProcessRunner.PsQuote))})") + " -ErrorAction Stop";
+            // Bağlı olmayan adaptördeki hata asıl bağlantıyı engellemesin; yazılan kimlik aşağıda yedeğin kalmasını sağlar.
+            script.AppendLine(adapter.IsConnected ? command : $"try {{ {command} }} catch {{ {ProcessRunner.PsQuote(adapter.Guid)} }}");
+            adapters.Add(adapter);
         }
         script.AppendLine("Clear-DnsClientCache");
 
         var result = ProcessRunner.PowerShell(script.ToString());
         if (!result.Success)
             throw new InvalidOperationException(FirstLine(result.Output));
+
+        // Yedek ancak eski DNS gerçekten yazıldıktan sonra silinir; hata olursa yeniden denenebilir.
+        foreach (var adapter in adapters)
+        {
+            if (result.Output.Contains(adapter.Guid, StringComparison.OrdinalIgnoreCase))
+            {
+                Log.Error($"DNS geri alınamadı, yedeği saklandı: {adapter.Name}");
+                continue;
+            }
+            ClearInterfaceDoh(adapter.Guid);
+            BackupStore.Forget($"dns|{adapter.Guid}");
+        }
         Log.Info("DNS ayarları geri alındı.");
     }
 

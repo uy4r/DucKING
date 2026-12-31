@@ -235,18 +235,42 @@ public sealed class GameEntry : ObservableObject
                 $"Игра {Name} запущена. Закройте её перед откатом."));
 
         foreach (var file in Game.ConfigFiles)
-        {
-            var key = BackupKey(Game.Definition.Id, file);
-            if (!BackupStore.TryGet(key, out var entry) || entry.Data is not { } backup || !File.Exists(backup)) continue;
-
-            var attributes = File.GetAttributes(file);
-            File.SetAttributes(file, attributes & ~FileAttributes.ReadOnly);
-            File.Copy(backup, file, overwrite: true);
-            File.SetAttributes(file, attributes);
-            File.Delete(backup);
-            BackupStore.Forget(key);
-        }
+            RestoreFile(BackupKey(Game.Definition.Id, file), file);
         Log.Info($"{Name}: oyunun kendi ayarları geri yüklendi.");
+    }
+
+    /// <summary>
+    /// DucKING kaldırılırken tüm oyunların ayar dosyalarını ve oyuna özel Windows ayarlarını geri yükler. Oyun
+    /// listesine değil yedeklere bakılır: oyun silinmiş ya da yalnızca GitHub'daki listede olabilir.
+    /// </summary>
+    public static void RevertAll()
+    {
+        foreach (var path in new[] { GpuPreferencesKey, CompatLayersKey })
+        {
+            var prefix = RegValue.Hkcu(path, "", "").BackupKey;
+            foreach (var key in BackupStore.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)))
+            {
+                if (!BackupStore.TryGet(key, out var entry)) continue;
+                Reg.Restore(RegValue.Hkcu(path, key[prefix.Length..], ""), entry);
+                BackupStore.Forget(key);
+            }
+        }
+
+        foreach (var key in BackupStore.Keys.Where(k => k.StartsWith("game|", StringComparison.Ordinal)))
+            RestoreFile(key, key.Split('|', 3)[2]);
+    }
+
+    private static void RestoreFile(string key, string file)
+    {
+        if (!BackupStore.TryGet(key, out var entry) || entry.Data is not { } backup || !File.Exists(backup) || !File.Exists(file)) return;
+
+        var attributes = File.GetAttributes(file);
+        File.SetAttributes(file, attributes & ~FileAttributes.ReadOnly);
+        File.Copy(backup, file, overwrite: true);
+        File.SetAttributes(file, attributes);
+        File.SetAttributes(backup, FileAttributes.Normal); // Kopya, kilitli ayar dosyasının salt okunur özniteliğini de taşır.
+        File.Delete(backup);
+        BackupStore.Forget(key);
     }
 
     private void BackupFile(string file)

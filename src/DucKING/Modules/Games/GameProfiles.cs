@@ -165,8 +165,8 @@ public static partial class GameProfiles
         return new GameProfileFile { Schema = SupportedSchema };
     }
 
-    /// <summary>GitHub'daki profil dosyası daha yeniyse bu oturum için onu kullanır (diske yazılmaz). Döner: güncellendiyse true.</summary>
-    public static async Task<bool> TryUpdateAsync()
+    /// <summary>GitHub'daki profil dosyası daha yeniyse bu oturum için onu kullanır (diske yazılmaz). Döner: güncellendiyse true, zaten güncelse false, alınamadıysa null.</summary>
+    public static async Task<bool?> TryUpdateAsync()
     {
         if (string.IsNullOrWhiteSpace(UpdateUrl)) return false;
         try
@@ -188,7 +188,7 @@ public static partial class GameProfiles
         catch (Exception ex)
         {
             Log.Error("Oyun profilleri güncellenemedi", ex);
-            return false;
+            return null;
         }
     }
 

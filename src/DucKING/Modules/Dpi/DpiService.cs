@@ -283,7 +283,7 @@ public static class DpiService
 
     /// <summary>
     /// Araç dosyalarını ProgramData'ya kopyalar: servis, program klasörü taşınsa da çalışmaya devam eder.
-    /// Kullanıcının düzenlediği liste dosyası korunur.
+    /// Kullanıcının düzenlediği liste dosyası korunur, pakette olmayan programlar silinir.
     /// </summary>
     internal static void CopyTool(DpiTool tool)
     {
@@ -292,6 +292,8 @@ public static class DpiService
             throw new DirectoryNotFoundException(Loc.T($"{tool.Name} dosyaları bulunamadı: {source}",
                 $"{tool.Name} files not found: {source}", $"Файлы {tool.Name} не найдены: {source}"));
 
+        FolderSecurity.EnsureProtected(AppPaths.DataDir);
+        FolderSecurity.RemoveForeignFiles(tool.InstallDir, source);
         foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(source, file);

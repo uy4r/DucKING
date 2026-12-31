@@ -1,6 +1,7 @@
 using System.IO;
 using DucKING.Modules.Dns;
 using DucKING.Modules.Dpi;
+using DucKING.Modules.Games;
 using DucKING.Modules.Tweaks;
 
 namespace DucKING.Core;
@@ -16,39 +17,39 @@ public static class Uninstaller
         Log.Info($"Kaldırma başladı (ayarları geri al: {revert}).");
         var failed = false;
 
-        try
+        // Bir adım başarısız olsa da sonrakiler yapılır.
+        async Task Step(string error, Func<Task> action)
         {
-            await Task.Run(DpiService.RemoveAll);
+            try
+            {
+                await action();
+            }
+            catch (Exception ex)
+            {
+                failed = true;
+                Log.Error(error, ex);
+            }
         }
-        catch (Exception ex)
-        {
-            failed = true;
-            Log.Error("DPI servisleri kaldırılamadı", ex);
-        }
+
+        await Step("DPI servisleri kaldırılamadı", () => Task.Run(DpiService.RemoveAll));
 
         if (revert)
         {
-            // Yalnızca şu an uygulanmış görünen ayarlar geri alınır; DucKING'in dokunmadığı değerler değişmez.
-            await TweakCatalog.RefreshAllAsync();
-            var count = await TweakCatalog.RevertAllAsync(TweakCatalog.All);
-            Log.Info($"{count} ayar geri alındı.");
-
-            if (BackupStore.Keys.Any(k => k.StartsWith("dns|", StringComparison.Ordinal)))
+            // Yalnızca yedeği olan ayarlar geri alınır; DucKING'in dokunmadığı değerler değişmez.
+            await Step("Ayarlar geri alınamadı", async () =>
+                Log.Info($"{await TweakCatalog.RevertAllAsync(TweakCatalog.All)} ayar geri alındı."));
+            await Step("Oyun ayarları geri alınamadı", () => Task.Run(GameEntry.RevertAll));
+            await Step("DNS geri alınamadı", () => Task.Run(() =>
             {
-                try { await Task.Run(DnsService.Restore); }
-                catch (Exception ex)
-                {
-                    failed = true;
-                    Log.Error("DNS geri alınamadı", ex);
-                }
-            }
+                if (BackupStore.Keys.Any(k => k.StartsWith("dns|", StringComparison.Ordinal))) DnsService.Restore();
+            }));
         }
 
         TryDelete(AppPaths.InstalledToolsDir);
         Log.Info("Kaldırma tamamlandı.");
 
         // Geri alınmadıysa yedekler, yeniden kurulumda geri alınabilsin diye saklanır.
-        if (revert && !failed && BackupStore.Keys.Count == 0)
+        if (revert && !failed && BackupStore.Keys.Count == 0 && !BackupStore.HasDamagedFile)
             TryDelete(AppPaths.DataDir);
 
         return failed ? 1 : 0;

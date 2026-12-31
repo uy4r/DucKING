@@ -55,9 +55,9 @@ Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 tr.AppComments=Oyuncular için ücretsiz Windows DNS, DPI ve performans aracı
 en.AppComments=Free Windows DNS, DPI and performance tool for gamers
 ru.AppComments=Бесплатный инструмент DNS, обхода DPI и оптимизации Windows для геймеров
-tr.RevertPrompt=DucKING'in yaptığı ayarlar (performans, gizlilik ve DNS) da eski haline döndürülsün mü?%n%nHayır derseniz ayarlar olduğu gibi kalır; yalnızca DPI servisleri kaldırılır.
-en.RevertPrompt=Also restore the settings DucKING changed (performance, privacy and DNS)?%n%nIf you choose No, the settings stay as they are; only the DPI services are removed.
-ru.RevertPrompt=Вернуть и настройки, изменённые DucKING (производительность, конфиденциальность и DNS)?%n%nЕсли выбрать «Нет», настройки останутся как есть; будут удалены только службы обхода DPI.
+tr.RevertPrompt=DucKING'in yaptığı ayarlar (performans, gizlilik, DNS ve oyun ayarları) da eski haline döndürülsün mü?%n%nHayır derseniz ayarlar olduğu gibi kalır; yalnızca DPI servisleri kaldırılır.
+en.RevertPrompt=Also restore the settings DucKING changed (performance, privacy, DNS and game settings)?%n%nIf you choose No, the settings stay as they are; only the DPI services are removed.
+ru.RevertPrompt=Вернуть и настройки, изменённые DucKING (производительность, конфиденциальность, DNS и настройки игр)?%n%nЕсли выбрать «Нет», настройки останутся как есть; будут удалены только службы обхода DPI.
 tr.CleanupFailed=Temizlik tamamlanamadı. Ayrıntılar: C:\ProgramData\DucKING\logs\ducking.log
 en.CleanupFailed=Cleanup could not be completed. Details: C:\ProgramData\DucKING\logs\ducking.log
 ru.CleanupFailed=Не удалось завершить очистку. Подробности: C:\ProgramData\DucKING\logs\ducking.log

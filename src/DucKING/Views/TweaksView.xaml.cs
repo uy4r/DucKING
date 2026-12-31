@@ -54,6 +54,13 @@ public partial class TweaksView : UserControl, IRefreshable
 
     private async void Revert_Click(object sender, RoutedEventArgs e)
     {
+        if (!_tweaks.Any(t => t.HasBackup))
+        {
+            Log.Notify(Loc.T("Geri alınacak ayar yok: açık görünenleri DucKING değiştirmedi.", "Nothing to revert: DucKING didn't change the ones shown as on.",
+                "Отменять нечего: включённые настройки изменил не DucKING."));
+            return;
+        }
+
         var answer = MessageBox.Show(Loc.T("Bu sayfadaki tüm ayarlar DucKING'den önceki haline döndürülsün mü?",
                 "Restore every setting on this page to how it was before DucKING?",
                 "Вернуть все настройки на этой странице к состоянию до DucKING?"),

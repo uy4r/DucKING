@@ -41,16 +41,16 @@ public static partial class GameLibrary
     /// <summary>"*" içeren yolu tek seviyelik klasör eşlemesiyle çözer; yalnızca izin verilen kök altında arar.</summary>
     public static IReadOnlyList<string> FindConfigFiles(GameConfigLocation location)
     {
-        var root = location.Base switch
+        string?[] roots = location.Base switch
         {
-            "steam-userdata" => SteamPath() is { } steam ? Path.Combine(steam, "userdata") : null,
-            "localappdata" => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "documents" => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            _ => null,
+            "steam-userdata" => [SteamPath() is { } steam ? Path.Combine(steam, "userdata") : null],
+            "localappdata" => [Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)],
+            // Belgeler OneDrive'a taşınmış olsa da bazı oyunlar (ör. Oblivion Remastered) eski klasöre yazar.
+            "documents" => [Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Documents")],
+            _ => [],
         };
-        if (root is null || !Directory.Exists(root)) return [];
-
-        IEnumerable<string> current = [root];
+        var current = roots.OfType<string>().Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase);
         var segments = location.Path.Split('/', '\\');
         for (var i = 0; i < segments.Length; i++)
         {

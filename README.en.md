@@ -73,7 +73,7 @@ You don't need to install .NET; the app ships with its own runtime.
   `C:\ProgramData\DucKING\backup.json` and restored when you turn the setting off. One-click gamer mode
   can create a system restore point first.
 - **Clean uninstall.** Uninstalling removes the DPI services, ProxiFyre and the firewall rule, and can
-  also restore every setting DucKING changed.
+  also restore the performance, privacy, DNS and game settings DucKING changed.
 - **No data collection.** DucKING has no telemetry or analytics. It only goes online for: the DNS
   speed test, pinging discord.com, the DNS block check, checking GitHub for a new release and profile
   files (it only notifies you and never installs anything by itself), and checking whether sites open
@@ -99,8 +99,23 @@ of your country is your responsibility.
 
 ## Game profiles
 
-Right now **Counter-Strike 2** has two profiles: *Competitive 16:9 (1920×1080)* and *Competitive 4:3
-(1280×1024)*. The game list is [`src/DucKING/Profiles/games.json`](src/DucKING/Profiles/games.json)
+| Game | Profiles (source) |
+| --- | --- |
+| Counter-Strike 2 | Competitive 16:9 (1920×1080), Competitive 4:3 (1280×1024) |
+| S.T.A.L.K.E.R. 2: Heart of Chornobyl | High FPS (Game8), Balanced (Game8) |
+| Clair Obscur: Expedition 33 | High FPS (PCGamesN), Balanced (PCGamesN) |
+| The Elder Scrolls IV: Oblivion Remastered | High FPS (Khel Now), Balanced (Khel Now) |
+| Hogwarts Legacy | High FPS (Prima Games), Balanced (Upcomer) |
+| Stellar Blade | High FPS (Twisted Voxel), Balanced (Twisted Voxel) |
+| SILENT HILL f | High FPS (Deltia's Gaming), Balanced (Deltia's Gaming) |
+| Cronos: The New Dawn | High FPS (Deltia's Gaming), Balanced (Twisted Voxel) |
+| Vampire: The Masquerade - Bloodlines 2 | High FPS (Deltia's Gaming), Balanced (Deltia's Gaming) |
+| Days Gone | Balanced (PC Gamer) |
+
+Online games that forbid editing the settings file (such as PUBG, Marvel Rivals and Delta Force) are not
+added because of the risk of an account ban.
+
+The game list is [`src/DucKING/Profiles/games.json`](src/DucKING/Profiles/games.json)
 and is only edited in this repository; users can't add games in the app. When this file's `version`
 goes up, DucKING picks up the new profiles from GitHub without waiting for a new release.
 
@@ -130,6 +145,7 @@ src/DucKING/
   Views/             Pages
   Tools/             Bundled DPI tools
 installer/           Inno Setup script
+tests/               Revert, backup and folder permission tests (dotnet test)
 ```
 
 ## Credits and license

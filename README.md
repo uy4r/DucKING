@@ -73,7 +73,7 @@ gerekir. .NET kurmanız gerekmez, program kendi çalışma zamanıyla gelir.
   `C:\ProgramData\DucKING\backup.json` dosyasında saklanır; ayarı kapatınca geri yüklenir. Tek tıkla
   oyuncu modu, isterseniz önce sistem geri yükleme noktası oluşturur.
 - **Kaldırması temizdir.** Kaldırırken DPI servisleri, ProxiFyre ve güvenlik duvarı kuralı silinir;
-  isterseniz yapılan bütün ayarlar da eski hâline döner.
+  isterseniz DucKING'in değiştirdiği performans, gizlilik, DNS ve oyun ayarları da eski hâline döner.
 - **Veri toplamaz.** DucKING'de telemetri ya da istatistik yoktur. Ağa yalnızca şunlar için çıkar: DNS
   hız testi, discord.com'a ping, DNS engeli denetimi, GitHub'dan yeni sürüm ve profil dosyası denetimi
   (yalnızca bildirir, kendiliğinden bir şey kurmaz) ve "En iyi ayarı bul" sırasında sitelerin açılıp
@@ -101,8 +101,23 @@ sorumluluğunuzdadır.
 
 ## Oyun profilleri
 
-Şu an **Counter-Strike 2** için iki profil vardır: *Rekabetçi 16:9 (1920×1080)* ve *Rekabetçi 4:3
-(1280×1024)*. Oyun listesi [`src/DucKING/Profiles/games.json`](src/DucKING/Profiles/games.json)
+| Oyun | Profiller (kaynak) |
+| --- | --- |
+| Counter-Strike 2 | Rekabetçi 16:9 (1920×1080), Rekabetçi 4:3 (1280×1024) |
+| S.T.A.L.K.E.R. 2: Heart of Chornobyl | Yüksek FPS (Game8), Dengeli (Game8) |
+| Clair Obscur: Expedition 33 | Yüksek FPS (PCGamesN), Dengeli (PCGamesN) |
+| The Elder Scrolls IV: Oblivion Remastered | Yüksek FPS (Khel Now), Dengeli (Khel Now) |
+| Hogwarts Legacy | Yüksek FPS (Prima Games), Dengeli (Upcomer) |
+| Stellar Blade | Yüksek FPS (Twisted Voxel), Dengeli (Twisted Voxel) |
+| SILENT HILL f | Yüksek FPS (Deltia's Gaming), Dengeli (Deltia's Gaming) |
+| Cronos: The New Dawn | Yüksek FPS (Deltia's Gaming), Dengeli (Twisted Voxel) |
+| Vampire: The Masquerade - Bloodlines 2 | Yüksek FPS (Deltia's Gaming), Dengeli (Deltia's Gaming) |
+| Days Gone | Dengeli (PC Gamer) |
+
+Ayar dosyasını değiştirmeyi yasaklayan çevrim içi oyunlar (PUBG, Marvel Rivals, Delta Force gibi) hesap
+yasağı riski nedeniyle eklenmez.
+
+Oyun listesi [`src/DucKING/Profiles/games.json`](src/DucKING/Profiles/games.json)
 dosyasıdır ve yalnızca bu depoda düzenlenir; programda kullanıcılar oyun ekleyemez. Bu dosyanın
 `version` numarası artırıldığında DucKING yeni profilleri yeni sürüm beklemeden GitHub'dan alır.
 
@@ -132,6 +147,7 @@ src/DucKING/
   Views/             Sayfalar
   Tools/             Paketlenen DPI araçları
 installer/           Inno Setup betiği
+tests/               Geri alma, yedekleme ve klasör izinleri testleri (dotnet test)
 ```
 
 ## Teşekkürler ve lisans

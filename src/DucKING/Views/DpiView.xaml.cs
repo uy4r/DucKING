@@ -209,7 +209,8 @@ public partial class DpiView : UserControl, IRefreshable
     private async void FixDns_Click(object sender, RoutedEventArgs e) =>
         await RunBusy(async () => await SwitchToSecureDnsAsync() + ReopenDiscord);
 
-    private static string ReopenDiscord => Loc.T(" Discord'u tamamen kapatıp yeniden açın.", " Fully close Discord and open it again.",
+    /// <summary>Discord otomatik yeniden başlatılıyorsa (DiscordGuard) kullanıcıdan ayrıca istenmez.</summary>
+    private static string ReopenDiscord => AppSettings.Current.RestartDiscord ? "" : Loc.T(" Discord'u tamamen kapatıp yeniden açın.", " Fully close Discord and open it again.",
         " Полностью закройте Discord и откройте его снова.");
 
     /// <summary>Bu bağlantıda en hızlı DoH destekli sağlayıcıya geçer; kullanıcıya gösterilecek metni döner.</summary>

@@ -16,14 +16,14 @@ public static partial class GameConfigWriter
     [GeneratedRegex(@"^(\s*)([^=;\[\s][^=]*?)(\s*=\s*)(.*?)(\s*)$")]
     private static partial Regex KeyValueLine();
 
-    /// <summary>Dosyadaki (anahtar → değer) eşlemesini döner.</summary>
+    /// <summary>Dosyadaki (anahtar → değer) eşlemesini döner; anahtar yineleniyorsa oyun motoru gibi sonuncusu geçerlidir.</summary>
     public static Dictionary<string, string> Read(string format, string path)
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var line in File.ReadAllLines(path))
         {
             var match = Parse(format, line);
-            if (match is not null) values.TryAdd(match.Value.Key, match.Value.Value);
+            if (match is not null) values[match.Value.Key] = match.Value.Value;
         }
         return values;
     }

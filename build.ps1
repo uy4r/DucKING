@@ -22,6 +22,10 @@ if (Test-Path $artifacts) {
     Remove-Item $artifacts -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+# Geri alma ve yedekleme testleri geçmeden kurulum dosyası üretilmez.
+dotnet test (Join-Path $root 'tests\DucKING.Tests\DucKING.Tests.csproj') -nologo -v q
+if ($LASTEXITCODE -ne 0) { throw 'Testler başarısız oldu.' }
+
 # Kurulum için klasör halinde yayın: tek dosyadaki gibi her açılışta Temp'e çıkarma yapılmaz.
 dotnet publish $project -c Release -o (Join-Path $artifacts 'app') -nologo -v q `
     -p:PublishSingleFile=false -p:IncludeAllContentForSelfExtract=false -p:EnableCompressionInSingleFile=false

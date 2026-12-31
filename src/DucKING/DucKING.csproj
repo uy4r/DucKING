@@ -12,9 +12,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>DucKING</AssemblyName>
     <Product>DucKING</Product>
-    <Version>0.4.4</Version>
+    <Version>0.4.5</Version>
     <ApplicationIcon>Assets/ducking.ico</ApplicationIcon>
-    <Description>Oyuncular iÃ§in Ã¼cretsiz Windows DNS, DPI ve performans aracÄ±</Description>
+    <Description>Oyuncular için ücretsiz Windows DNS, DPI ve performans aracı</Description>
     <SatelliteResourceLanguages>tr;en;ru</SatelliteResourceLanguages>
   </PropertyGroup>
 
@@ -22,7 +22,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
-  <!-- dotnet publish: .NET kurulumu gerektirmeyen tek dosya; Tools klasÃ¶rÃ¼ exe'nin iÃ§ine gÃ¶mÃ¼lÃ¼r. -->
+  <!-- dotnet publish: .NET kurulumu gerektirmeyen tek dosya; Tools klasörü exe'nin içine gömülür. -->
   <PropertyGroup>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
@@ -38,8 +38,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="DucKING.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="Tools\**\*" CopyToOutputDirectory="PreserveNewest" />
-    <!-- Oyun listesi exe'ye gÃ¶mÃ¼lÃ¼r; diskte dÃ¼zenlenebilir kopyasÄ± olmaz. -->
+    <!-- Oyun listesi exe'ye gömülür; diskte düzenlenebilir kopyası olmaz. -->
     <EmbeddedResource Include="Profiles\games.json" LogicalName="DucKING.Profiles.games.json" />
     <EmbeddedResource Include="Profiles\dpi-presets.json" LogicalName="DucKING.Profiles.dpi-presets.json" />
     <None Include="..\..\licenses\**\*" Link="licenses\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

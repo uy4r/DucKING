@@ -32,6 +32,9 @@ public abstract class Tweak : ObservableObject
     /// <summary>Bu sistemde uygulanabilir mi (ör. servis hiç yoksa gizlenir).</summary>
     public virtual bool IsAvailable => true;
 
+    /// <summary>DucKING bu ayarın en az bir değerini değiştirdi ve özgün değeri yedekte duruyor.</summary>
+    public abstract bool HasBackup { get; }
+
     public bool IsApplied
     {
         get => _isApplied;
@@ -120,6 +123,8 @@ public sealed class RegistryTweak : Tweak
     /// <summary>Değer listesi çalışma anında hesaplanır (ör. ağ adaptörü başına anahtarlar).</summary>
     public RegistryTweak(Func<IEnumerable<RegValue>> values) => _values = values;
 
+    public override bool HasBackup => _values().Any(v => BackupStore.TryGet(v.BackupKey, out _));
+
     protected override bool CheckApplied()
     {
         var values = _values().ToList();
@@ -134,12 +139,18 @@ public sealed class RegistryTweak : Tweak
 
     protected override void RevertCore()
     {
+        // Windows varsayılanı yalnızca hiç yedek yoksa (kullanıcının kendi yaptığı ayarı buradan kapatması) yazılır.
+        var hasBackup = HasBackup;
         foreach (var v in _values())
         {
             if (BackupStore.TryGet(v.BackupKey, out var entry))
             {
                 Reg.Restore(v, entry);
                 BackupStore.Forget(v.BackupKey);
+            }
+            else if (hasBackup)
+            {
+                continue;
             }
             else if (v.Default is not null)
             {
@@ -172,6 +183,11 @@ public sealed class ServiceTweak : Tweak
 
     public override bool IsAvailable => Existing.Any();
 
+    public override bool HasBackup => Existing.Any(s => BackupStore.TryGet(StartValue(s, _targetStart).BackupKey, out _));
+
+    private static RegValue StartValue(string service, int start) =>
+        new(Microsoft.Win32.RegistryHive.LocalMachine, ServicesPath + service, "Start", start);
+
     protected override bool CheckApplied() =>
         Existing.All(s => Convert.ToInt32(Reg.Read(Microsoft.Win32.RegistryHive.LocalMachine, ServicesPath + s, "Start")) == _targetStart);
 
@@ -179,7 +195,7 @@ public sealed class ServiceTweak : Tweak
     {
         foreach (var name in Existing)
         {
-            var value = new RegValue(Microsoft.Win32.RegistryHive.LocalMachine, ServicesPath + name, "Start", _targetStart);
+            var value = StartValue(name, _targetStart);
             BackupStore.RememberAndWrite(value.BackupKey, () => Reg.Capture(value),
                 () => Reg.Write(value.Hive, value.Path, value.Name, _targetStart, Microsoft.Win32.RegistryValueKind.DWord));
             TryStop(name);
@@ -188,13 +204,18 @@ public sealed class ServiceTweak : Tweak
 
     protected override void RevertCore()
     {
+        var hasBackup = HasBackup;
         foreach (var name in Existing)
         {
-            var value = new RegValue(Microsoft.Win32.RegistryHive.LocalMachine, ServicesPath + name, "Start", 3);
+            var value = StartValue(name, 3);
             if (BackupStore.TryGet(value.BackupKey, out var entry))
             {
                 Reg.Restore(value, entry);
                 BackupStore.Forget(value.BackupKey);
+            }
+            else if (hasBackup)
+            {
+                continue;
             }
             else
             {
@@ -243,9 +264,11 @@ public sealed class ActionTweak : Tweak
     public required Func<bool> Check { get; init; }
     public required Action Apply { get; init; }
     public required Action Revert { get; init; }
+    public required string BackupKey { get; init; }
     public Func<bool>? Available { get; init; }
 
     public override bool IsAvailable => Available?.Invoke() ?? true;
+    public override bool HasBackup => BackupStore.TryGet(BackupKey, out _);
 
     protected override bool CheckApplied() => Check();
     protected override void ApplyCore() => Apply();

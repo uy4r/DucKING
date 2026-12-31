@@ -179,10 +179,11 @@ public static partial class PerformanceTweaks
             var dhcp = iface?.GetValue("DhcpIPAddress") as string;
             var staticIp = (iface?.GetValue("IPAddress") as string[])?.FirstOrDefault();
             var hasAddress = IsUsable(dhcp) || IsUsable(staticIp);
-            if (!hasAddress) continue;
+            RegValue[] values = [Hklm($@"{TcpInterfaces}\{guid}", "TcpAckFrequency", 1), Hklm($@"{TcpInterfaces}\{guid}", "TCPNoDelay", 1)];
 
-            yield return Hklm($@"{TcpInterfaces}\{guid}", "TcpAckFrequency", 1);
-            yield return Hklm($@"{TcpInterfaces}\{guid}", "TCPNoDelay", 1);
+            // DucKING'in değiştirdiği arayüz, adresini yitirse de (kapalı Wi-Fi) geri alınabilmeli.
+            if (!hasAddress && !values.Any(v => BackupStore.TryGet(v.BackupKey, out _))) continue;
+            foreach (var value in values) yield return value;
         }
 
         static bool IsUsable(string? ip) => !string.IsNullOrWhiteSpace(ip) && ip != "0.0.0.0";
@@ -212,6 +213,7 @@ public static partial class PerformanceTweaks
             Check = () => string.Equals(GetActive(), Ours, StringComparison.OrdinalIgnoreCase),
             Apply = Apply,
             Revert = Revert,
+            BackupKey = BackupKey,
         };
 
         private static string? GetActive()

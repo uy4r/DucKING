@@ -44,6 +44,10 @@ public partial class GamesView : UserControl, IRefreshable
         GameList.ItemsSource = entries;
         LoadingText.Visibility = Visibility.Collapsed;
         EmptyText.Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        var others = GameProfiles.Current.Games.Where(g => entries.All(e => e.Game.Definition.Id != g.Id)).Select(g => g.Name).ToList();
+        OtherGames.ItemsSource = others;
+        OtherPanel.Visibility = others.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Karta tıklanınca ayar tablosu açılır/kapanır. İçindeki düğme ve anahtarlar tıklamayı kendileri karşılar.</summary>
@@ -102,9 +106,13 @@ public partial class GamesView : UserControl, IRefreshable
     {
         UpdateButton.IsEnabled = false;
         var updated = await GameProfiles.TryUpdateAsync();
-        Log.Notify(updated
-            ? Loc.T("Oyun profilleri güncellendi.", "Game profiles updated.", "Игровые профили обновлены.")
-            : Loc.T("Profiller zaten güncel.", "Profiles are already up to date.", "Профили уже актуальны."));
+        Log.Notify(updated switch
+        {
+            true => Loc.T("Oyun profilleri güncellendi.", "Game profiles updated.", "Игровые профили обновлены."),
+            false => Loc.T("Profiller zaten güncel.", "Profiles are already up to date.", "Профили уже актуальны."),
+            null => Loc.T("Profiller denetlenemedi. İnternet bağlantınızı kontrol edin.", "Couldn't check for new profiles. Check your internet connection.",
+                "Не удалось проверить профили. Проверьте подключение к интернету."),
+        }, isError: updated is null);
         UpdateButton.IsEnabled = true;
         await RefreshAsync();
     }

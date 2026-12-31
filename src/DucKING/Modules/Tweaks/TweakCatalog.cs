@@ -30,13 +30,17 @@ public static class TweakCatalog
         return count;
     }
 
+    /// <summary>
+    /// DucKING'in değiştirdiği (yedeği olan) ayarları geri alır. "Uygulanmış" görünmesine bakılmaz: kullanıcının kendi
+    /// yaptığı ayar da öyle görünür, Windows'un sonradan bir değerini değiştirdiği ayar ise görünmez.
+    /// </summary>
     public static async Task<int> RevertAllAsync(IEnumerable<Tweak> tweaks)
     {
         var count = 0;
-        foreach (var tweak in tweaks.Where(t => t.IsApplied))
+        foreach (var tweak in tweaks.Where(t => t.HasBackup))
         {
             await tweak.RevertAsync();
-            if (!tweak.IsApplied) count++;
+            if (!tweak.HasBackup) count++;
         }
         return count;
     }

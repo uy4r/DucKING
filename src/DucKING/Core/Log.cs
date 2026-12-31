@@ -5,6 +5,7 @@ namespace DucKING.Core;
 public static class Log
 {
     private static readonly object Sync = new();
+    private const long MaxBytes = 5 * 1024 * 1024;
 
     /// <summary>Arayüzdeki durum çubuğuna kısa mesaj iletmek için.</summary>
     public static event Action<string, bool>? Status;
@@ -27,6 +28,8 @@ public static class Log
         {
             lock (Sync)
             {
+                var file = new FileInfo(AppPaths.LogFile);
+                if (file.Exists && file.Length > MaxBytes) file.MoveTo(AppPaths.LogFile + ".old", overwrite: true);
                 File.AppendAllText(AppPaths.LogFile, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {level} {message}{Environment.NewLine}");
             }
         }

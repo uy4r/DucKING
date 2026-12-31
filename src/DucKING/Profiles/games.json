@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "version": 6,
+  "version": 7,
   "valueSets": {
     "on-off": {
       "0": { "tr": "Kapalı", "en": "Off", "ru": "Выкл." },
@@ -14,8 +14,21 @@
       "0": { "tr": "Düşük", "en": "Low", "ru": "Низкое" },
       "1": { "tr": "Orta", "en": "Medium", "ru": "Среднее" },
       "2": { "tr": "Yüksek", "en": "High", "ru": "Высокое" },
-      "3": { "tr": "Epik", "en": "Epic", "ru": "Эпическое" },
+      "3": { "tr": "Epik / Ultra", "en": "Epic / Ultra", "ru": "Эпическое / Ультра" },
       "4": { "tr": "Sinematik", "en": "Cinematic", "ru": "Кинематографическое" }
+    },
+    "days-gone": {
+      "0": { "tr": "Düşük", "en": "Low", "ru": "Низкое" },
+      "1": { "tr": "Orta", "en": "Medium", "ru": "Среднее" },
+      "2": { "tr": "Yüksek", "en": "High", "ru": "Высокое" },
+      "3": { "tr": "Çok yüksek", "en": "Very high", "ru": "Очень высокое" }
+    },
+    "stellar-blade": {
+      "SB_GAMEUSERSETTINGS_OFF": { "tr": "Kapalı", "en": "Off", "ru": "Выкл." },
+      "SB_GAMEUSERSETTINGS_LOW": { "tr": "Düşük", "en": "Low", "ru": "Низкое" },
+      "SB_GAMEUSERSETTINGS_MEDIUM": { "tr": "Orta", "en": "Medium", "ru": "Среднее" },
+      "SB_GAMEUSERSETTINGS_HIGH": { "tr": "Yüksek", "en": "High", "ru": "Высокое" },
+      "SB_GAMEUSERSETTINGS_VERYHIGH": { "tr": "Çok yüksek", "en": "Very high", "ru": "Очень высокое" }
     },
     "levels": {
       "0": { "tr": "Çok düşük", "en": "Very low", "ru": "Очень низкое" },
@@ -66,6 +79,46 @@
       },
       "sg.ShadingQuality": {
         "name": { "tr": "Gölgelendirme", "en": "Shading", "ru": "Затенение" },
+        "set": "ue-quality"
+      },
+      "sg.ObjectDetailQuality": {
+        "name": { "tr": "Nesne detayı", "en": "Object detail", "ru": "Детализация объектов" },
+        "set": "ue-quality"
+      },
+      "sg.MaterialQuality": {
+        "name": { "tr": "Malzemeler", "en": "Materials", "ru": "Материалы" },
+        "set": "ue-quality"
+      },
+      "sg.HairQuality": {
+        "name": { "tr": "Saç", "en": "Hair", "ru": "Волосы" },
+        "set": "ue-quality"
+      },
+      "sg.VolumetricFogQuality": {
+        "name": { "tr": "Hacimli sis", "en": "Volumetric fog", "ru": "Объёмный туман" },
+        "set": "ue-quality"
+      },
+      "sg.VolumetricCloudsQuality": {
+        "name": { "tr": "Hacimli bulutlar", "en": "Volumetric clouds", "ru": "Объёмные облака" },
+        "set": "ue-quality"
+      },
+      "sg.VolumetricsQuality": {
+        "name": { "tr": "Sis", "en": "Fog", "ru": "Туман" },
+        "set": "ue-quality"
+      },
+      "sg.SkyQuality": {
+        "name": { "tr": "Gökyüzü", "en": "Sky", "ru": "Небо" },
+        "set": "ue-quality"
+      },
+      "sg.MotionBlurQuality": {
+        "name": { "tr": "Hareket bulanıklığı", "en": "Motion blur", "ru": "Размытие в движении" },
+        "set": "ue-quality"
+      },
+      "sg.DOFQuality": {
+        "name": { "tr": "Alan derinliği", "en": "Depth of field", "ru": "Глубина резкости" },
+        "set": "ue-quality"
+      },
+      "sg.PopulationQuality": {
+        "name": { "tr": "Kalabalık", "en": "Population", "ru": "Плотность населения" },
         "set": "ue-quality"
       },
       "bUseVSync": {
@@ -261,6 +314,532 @@
             "setting.videocfg_ao_detail": "1",
             "setting.videocfg_hdr_detail": "-1",
             "setting.videocfg_fsr_detail": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stalker2",
+      "name": "S.T.A.L.K.E.R. 2: Heart of Chornobyl",
+      "steamAppId": 1643320,
+      "exe": "Stalker2/Binaries/Win64/Stalker2-Win64-Shipping.exe",
+      "process": "Stalker2-Win64-Shipping",
+      "config": {
+        "format": "unreal-ini",
+        "base": "localappdata",
+        "path": "Stalker2/Saved/Config/*/GameUserSettings.ini"
+      },
+      "profiles": [
+        // Kaynak: https://game8.co/games/STALKER-2-Heart-of-Chornobyl/archives/484919 (Best PC Performance Settings)
+        {
+          "id": "high-fps",
+          "name": { "tr": "Yüksek FPS", "en": "High FPS", "ru": "Высокий FPS" },
+          "description": {
+            "tr": "Game8 sitesinin zayıf ekran kartları ve yüksek FPS için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Game8 for weaker graphics cards and high FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Game8 для слабых видеокарт и высокого FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ViewDistanceQuality": "1",
+            "sg.AntiAliasingQuality": "1",
+            "sg.ShadowQuality": "1",
+            "sg.GlobalIlluminationQuality": "0",
+            "sg.ReflectionQuality": "0",
+            "sg.PostProcessQuality": "1",
+            "sg.TextureQuality": "1",
+            "sg.EffectsQuality": "1",
+            "sg.FoliageQuality": "1",
+            "sg.ShadingQuality": "1",
+            "sg.ObjectDetailQuality": "0",
+            "sg.MaterialQuality": "1",
+            "sg.HairQuality": "1",
+            "sg.VolumetricFogQuality": "1",
+            "sg.VolumetricCloudsQuality": "1",
+            "sg.SkyQuality": "1",
+            "sg.MotionBlurQuality": "0",
+            "sg.DOFQuality": "1"
+          }
+        },
+        // Kaynak: https://game8.co/games/STALKER-2-Heart-of-Chornobyl/archives/484919 (Best PC Optimized Settings)
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "Game8 sitesinin görüntü ve FPS dengesi için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Game8 for a balance of image quality and FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Game8 для баланса качества и FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ViewDistanceQuality": "1",
+            "sg.AntiAliasingQuality": "3",
+            "sg.ShadowQuality": "1",
+            "sg.GlobalIlluminationQuality": "1",
+            "sg.ReflectionQuality": "1",
+            "sg.PostProcessQuality": "1",
+            "sg.TextureQuality": "3",
+            "sg.EffectsQuality": "1",
+            "sg.FoliageQuality": "1",
+            "sg.ShadingQuality": "1",
+            "sg.ObjectDetailQuality": "1",
+            "sg.MaterialQuality": "1",
+            "sg.HairQuality": "1",
+            "sg.VolumetricFogQuality": "1",
+            "sg.VolumetricCloudsQuality": "1",
+            "sg.SkyQuality": "1",
+            "sg.MotionBlurQuality": "0",
+            "sg.DOFQuality": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "expedition33",
+      "name": "Clair Obscur: Expedition 33",
+      "steamAppId": 1903340,
+      "exe": "Sandfall/Binaries/Win64/SandFall-Win64-Shipping.exe",
+      "process": "SandFall-Win64-Shipping",
+      "config": {
+        "format": "unreal-ini",
+        "base": "localappdata",
+        "path": "Sandfall/Saved/Config/*/GameUserSettings.ini"
+      },
+      "profiles": [
+        // Kaynak: https://www.pcgamesn.com/clair-obscur-expedition-33/best-settings-pc-steam-deck (Steam Deck)
+        {
+          "id": "high-fps",
+          "name": { "tr": "Yüksek FPS", "en": "High FPS", "ru": "Высокий FPS" },
+          "description": {
+            "tr": "PCGamesN sitesinin Steam Deck için yayımladığı ayarlar; zayıf ekran kartlarına da uygundur. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by PCGamesN for the Steam Deck; also suits weaker graphics cards. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные PCGamesN для Steam Deck; подходят и для слабых видеокарт. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.AntiAliasingQuality": "0",
+            "sg.ShadowQuality": "0",
+            "sg.GlobalIlluminationQuality": "0",
+            "sg.ReflectionQuality": "0",
+            "sg.PostProcessQuality": "0",
+            "sg.TextureQuality": "0",
+            "sg.EffectsQuality": "0",
+            "sg.FoliageQuality": "0"
+          }
+        },
+        // Kaynak: https://www.pcgamesn.com/clair-obscur-expedition-33/best-settings-pc-steam-deck (PC)
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "PCGamesN sitesinin görüntü ve FPS dengesi için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by PCGamesN for a balance of image quality and FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные PCGamesN для баланса качества и FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.AntiAliasingQuality": "1",
+            "sg.ShadowQuality": "1",
+            "sg.GlobalIlluminationQuality": "1",
+            "sg.ReflectionQuality": "1",
+            "sg.PostProcessQuality": "1",
+            "sg.TextureQuality": "1",
+            "sg.EffectsQuality": "1",
+            "sg.FoliageQuality": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "oblivion-remastered",
+      "name": "The Elder Scrolls IV: Oblivion Remastered",
+      "steamAppId": 2623190,
+      "exe": "OblivionRemastered/Binaries/Win64/OblivionRemastered-Win64-Shipping.exe",
+      "process": "OblivionRemastered-Win64-Shipping",
+      "config": {
+        "format": "unreal-ini",
+        "base": "documents",
+        "path": "My Games/Oblivion Remastered/Saved/Config/*/GameUserSettings.ini"
+      },
+      "profiles": [
+        // Kaynak: https://khelnow.com/gaming/best-graphic-setting-oblivion-remastered-202504 (low-end PCs)
+        {
+          "id": "high-fps",
+          "name": { "tr": "Yüksek FPS", "en": "High FPS", "ru": "Высокий FPS" },
+          "description": {
+            "tr": "Khel Now sitesinin zayıf ekran kartları ve yüksek FPS için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Khel Now for weaker graphics cards and high FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Khel Now для слабых видеокарт и высокого FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ViewDistanceQuality": "1",
+            "sg.ShadowQuality": "0",
+            "sg.GlobalIlluminationQuality": "0",
+            "sg.ReflectionQuality": "0",
+            "sg.TextureQuality": "0",
+            "sg.EffectsQuality": "0",
+            "sg.FoliageQuality": "0"
+          }
+        },
+        // Kaynak: https://khelnow.com/gaming/best-graphic-setting-oblivion-remastered-202504 (recommended specs)
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "Khel Now sitesinin görüntü ve FPS dengesi için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Khel Now for a balance of image quality and FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Khel Now для баланса качества и FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ViewDistanceQuality": "2",
+            "sg.ShadowQuality": "1",
+            "sg.GlobalIlluminationQuality": "2",
+            "sg.ReflectionQuality": "1",
+            "sg.TextureQuality": "1",
+            "sg.EffectsQuality": "3",
+            "sg.FoliageQuality": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hogwarts-legacy",
+      "name": "Hogwarts Legacy",
+      "steamAppId": 990080,
+      "exe": "Phoenix/Binaries/Win64/HogwartsLegacy.exe",
+      "process": "HogwartsLegacy",
+      "config": {
+        "format": "unreal-ini",
+        "base": "localappdata",
+        "path": "Hogwarts Legacy/Saved/Config/*/GameUserSettings.ini"
+      },
+      "profiles": [
+        // Kaynak: https://primagames.com/tips/best-pc-performance-settings-to-increase-fps-in-hogwarts-legacy-listed ("Low or Medium" denenlerde Low)
+        {
+          "id": "high-fps",
+          "name": { "tr": "Yüksek FPS", "en": "High FPS", "ru": "Высокий FPS" },
+          "description": {
+            "tr": "Prima Games sitesinin zayıf ekran kartları ve yüksek FPS için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Prima Games for weaker graphics cards and high FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Prima Games для слабых видеокарт и высокого FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ViewDistanceQuality": "0",
+            "sg.ShadowQuality": "0",
+            "sg.PostProcessQuality": "0",
+            "sg.TextureQuality": "1",
+            "sg.EffectsQuality": "0",
+            "sg.FoliageQuality": "0",
+            "sg.ShadingQuality": "0",
+            "sg.VolumetricsQuality": "0",
+            "sg.SkyQuality": "1",
+            "sg.PopulationQuality": "0"
+          }
+        },
+        // Kaynak: https://upcomer.com/the-best-pc-settings-to-increase-fps-in-hogwarts-legacy/
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "Upcomer sitesinin görüntü ve FPS dengesi için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Upcomer for a balance of image quality and FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Upcomer для баланса качества и FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ViewDistanceQuality": "1",
+            "sg.ShadowQuality": "0",
+            "sg.PostProcessQuality": "1",
+            "sg.TextureQuality": "2",
+            "sg.EffectsQuality": "2",
+            "sg.FoliageQuality": "1",
+            "sg.ShadingQuality": "1",
+            "sg.VolumetricsQuality": "0",
+            "sg.SkyQuality": "0",
+            "sg.PopulationQuality": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stellar-blade",
+      "name": "Stellar Blade",
+      "steamAppId": 3489700,
+      "exe": "SB/Binaries/Win64/SB-Win64-Shipping.exe",
+      "process": "SB-Win64-Shipping",
+      "config": {
+        "format": "unreal-ini",
+        "base": "localappdata",
+        "path": "SB/Saved/Config/*/GameUserSettings.ini"
+      },
+      "labels": {
+        "ShadowQuality": {
+          "name": { "tr": "Gölgeler", "en": "Shadows", "ru": "Тени" },
+          "set": "stellar-blade"
+        },
+        "Lighting": {
+          "name": { "tr": "Aydınlatma", "en": "Lighting", "ru": "Освещение" },
+          "set": "stellar-blade"
+        },
+        "VolumetricFog": {
+          "name": { "tr": "Hacimli sis", "en": "Volumetric fog", "ru": "Объёмный туман" },
+          "set": "stellar-blade"
+        },
+        "ScreenSpaceReflection": {
+          "name": { "tr": "Ekran alanı yansımaları", "en": "Screen space reflections", "ru": "Отражения в экранном пространстве" },
+          "set": "stellar-blade"
+        },
+        "DepthOfField": {
+          "name": { "tr": "Alan derinliği", "en": "Depth of field", "ru": "Глубина резкости" },
+          "set": "stellar-blade"
+        },
+        "EnviromentObjectDetail": {
+          "name": { "tr": "Çevre nesne detayı", "en": "Environment object detail", "ru": "Детализация окружения" },
+          "set": "stellar-blade"
+        },
+        "CharacterObjectDetail": {
+          "name": { "tr": "Karakter detayı", "en": "Character object detail", "ru": "Детализация персонажей" },
+          "set": "stellar-blade"
+        },
+        "EnviromentTextures": {
+          "name": { "tr": "Çevre dokuları", "en": "Environment textures", "ru": "Текстуры окружения" },
+          "set": "stellar-blade"
+        },
+        "CharacterTextures": {
+          "name": { "tr": "Karakter dokuları", "en": "Character textures", "ru": "Текстуры персонажей" },
+          "set": "stellar-blade"
+        }
+      },
+      "profiles": [
+        // Kaynak: https://twistedvoxel.com/stellar-blade-best-settings-guide-pc-steam-deck/ (Steam Deck; gölgede "Very Low" yerine Low)
+        {
+          "id": "high-fps",
+          "name": { "tr": "Yüksek FPS", "en": "High FPS", "ru": "Высокий FPS" },
+          "description": {
+            "tr": "Twisted Voxel sitesinin Steam Deck için yayımladığı ayarlar; zayıf ekran kartlarına da uygundur. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Twisted Voxel for the Steam Deck; also suits weaker graphics cards. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Twisted Voxel для Steam Deck; подходят и для слабых видеокарт. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "ShadowQuality": "SB_GAMEUSERSETTINGS_LOW",
+            "Lighting": "SB_GAMEUSERSETTINGS_LOW",
+            "VolumetricFog": "SB_GAMEUSERSETTINGS_LOW",
+            "ScreenSpaceReflection": "SB_GAMEUSERSETTINGS_OFF",
+            "DepthOfField": "SB_GAMEUSERSETTINGS_LOW",
+            "EnviromentObjectDetail": "SB_GAMEUSERSETTINGS_LOW",
+            "CharacterObjectDetail": "SB_GAMEUSERSETTINGS_MEDIUM",
+            "EnviromentTextures": "SB_GAMEUSERSETTINGS_LOW",
+            "CharacterTextures": "SB_GAMEUSERSETTINGS_LOW"
+          }
+        },
+        // Kaynak: https://twistedvoxel.com/stellar-blade-best-settings-guide-pc-steam-deck/ (PC)
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "Twisted Voxel sitesinin görüntü ve FPS dengesi için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Twisted Voxel for a balance of image quality and FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Twisted Voxel для баланса качества и FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "ShadowQuality": "SB_GAMEUSERSETTINGS_MEDIUM",
+            "Lighting": "SB_GAMEUSERSETTINGS_MEDIUM",
+            "VolumetricFog": "SB_GAMEUSERSETTINGS_MEDIUM",
+            "ScreenSpaceReflection": "SB_GAMEUSERSETTINGS_MEDIUM",
+            "EnviromentObjectDetail": "SB_GAMEUSERSETTINGS_MEDIUM",
+            "CharacterObjectDetail": "SB_GAMEUSERSETTINGS_HIGH",
+            "EnviromentTextures": "SB_GAMEUSERSETTINGS_VERYHIGH",
+            "CharacterTextures": "SB_GAMEUSERSETTINGS_VERYHIGH"
+          }
+        }
+      ]
+    },
+    {
+      "id": "silent-hill-f",
+      "name": "SILENT HILL f",
+      "steamAppId": 2947440,
+      "exe": "SHf/Binaries/Win64/SHf-Win64-Shipping.exe",
+      "process": "SHf-Win64-Shipping",
+      "config": {
+        "format": "unreal-ini",
+        "base": "localappdata",
+        "path": "SHf/Saved/Config/*/GameUserSettings.ini"
+      },
+      "labels": {
+        "LastPreset": {
+          "name": { "tr": "Hazır ayar", "en": "Preset", "ru": "Предустановка" }
+        }
+      },
+      "profiles": [
+        // Kaynak: https://deltiasgaming.com/silent-hill-f-pc-optimization-guide-best-settings-for-optimal-performance (Low)
+        {
+          "id": "high-fps",
+          "name": { "tr": "Yüksek FPS", "en": "High FPS", "ru": "Высокий FPS" },
+          "description": {
+            "tr": "Deltia's Gaming sitesinin zayıf ekran kartları ve yüksek FPS için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Deltia's Gaming for weaker graphics cards and high FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Deltia's Gaming для слабых видеокарт и высокого FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "LastPreset": "Custom",
+            "sg.ViewDistanceQuality": "0",
+            "sg.ShadowQuality": "0",
+            "sg.PostProcessQuality": "0",
+            "sg.TextureQuality": "1",
+            "sg.EffectsQuality": "0",
+            "sg.ShadingQuality": "0"
+          }
+        },
+        // Kaynak: https://deltiasgaming.com/silent-hill-f-pc-optimization-guide-best-settings-for-optimal-performance (Recommended)
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "Deltia's Gaming sitesinin görüntü ve FPS dengesi için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Deltia's Gaming for a balance of image quality and FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Deltia's Gaming для баланса качества и FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "LastPreset": "Custom",
+            "sg.ViewDistanceQuality": "2",
+            "sg.ShadowQuality": "2",
+            "sg.PostProcessQuality": "2",
+            "sg.TextureQuality": "2",
+            "sg.EffectsQuality": "1",
+            "sg.ShadingQuality": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cronos",
+      "name": "Cronos: The New Dawn",
+      "steamAppId": 2101960,
+      "exe": "Cronos/Binaries/Win64/Cronos-Win64-Shipping.exe",
+      "process": "Cronos-Win64-Shipping",
+      "config": {
+        "format": "unreal-ini",
+        "base": "localappdata",
+        "path": "Cronos/Saved/Config/*/GameUserSettings.ini"
+      },
+      "profiles": [
+        // Kaynak: https://deltiasgaming.com/cronos-the-new-dawn-best-settings-to-play-at-1080p/ (60 FPS Gaming)
+        {
+          "id": "high-fps",
+          "name": { "tr": "Yüksek FPS", "en": "High FPS", "ru": "Высокий FPS" },
+          "description": {
+            "tr": "Deltia's Gaming sitesinin zayıf ekran kartları ve yüksek FPS için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Deltia's Gaming for weaker graphics cards and high FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Deltia's Gaming для слабых видеокарт и высокого FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ShadowQuality": "0",
+            "sg.TextureQuality": "0",
+            "sg.EffectsQuality": "0",
+            "sg.ShadingQuality": "1"
+          }
+        },
+        // Kaynak: https://twistedvoxel.com/cronos-the-new-dawn-best-settings-guide-pc-steam-deck/ (PC)
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "Twisted Voxel sitesinin görüntü ve FPS dengesi için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Twisted Voxel for a balance of image quality and FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Twisted Voxel для баланса качества и FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ShadowQuality": "1",
+            "sg.TextureQuality": "2",
+            "sg.EffectsQuality": "1",
+            "sg.ShadingQuality": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloodlines2",
+      "name": "Vampire: The Masquerade - Bloodlines 2",
+      "steamAppId": 532790,
+      "exe": "Bloodlines2/Binaries/Win64/Bloodlines2-Win64-Shipping.exe",
+      "process": "Bloodlines2-Win64-Shipping",
+      "config": {
+        "format": "unreal-ini",
+        "base": "localappdata",
+        "path": "Bloodlines2/*/Saved/Config/*/GameUserSettings.ini"
+      },
+      "profiles": [
+        // Kaynak: https://deltiasgaming.com/vampire-the-masquerade-bloodlines-2-best-settings-for-1080p/ (60+ FPS)
+        {
+          "id": "high-fps",
+          "name": { "tr": "Yüksek FPS", "en": "High FPS", "ru": "Высокий FPS" },
+          "description": {
+            "tr": "Deltia's Gaming sitesinin zayıf ekran kartları ve yüksek FPS için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Deltia's Gaming for weaker graphics cards and high FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Deltia's Gaming для слабых видеокарт и высокого FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ViewDistanceQuality": "1",
+            "sg.AntiAliasingQuality": "2",
+            "sg.ShadowQuality": "0",
+            "sg.GlobalIlluminationQuality": "1",
+            "sg.ReflectionQuality": "0",
+            "sg.PostProcessQuality": "0",
+            "sg.TextureQuality": "2",
+            "sg.EffectsQuality": "0"
+          }
+        },
+        // Kaynak: https://deltiasgaming.com/vampire-the-masquerade-bloodlines-2-best-settings-for-rtx-40-series/ (1080p)
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "Deltia's Gaming sitesinin görüntü ve FPS dengesi için yayımladığı ayarlar. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "Settings published by Deltia's Gaming for a balance of image quality and FPS. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Настройки, опубликованные Deltia's Gaming для баланса качества и FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "sg.ViewDistanceQuality": "2",
+            "sg.AntiAliasingQuality": "1",
+            "sg.ShadowQuality": "1",
+            "sg.GlobalIlluminationQuality": "1",
+            "sg.ReflectionQuality": "1",
+            "sg.PostProcessQuality": "1",
+            "sg.TextureQuality": "2",
+            "sg.EffectsQuality": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "days-gone",
+      "name": "Days Gone",
+      "steamAppId": 1259420,
+      "exe": "BendGame/Binaries/Win64/DaysGone.exe",
+      "process": "DaysGone",
+      "config": {
+        "format": "unreal-ini",
+        "base": "localappdata",
+        "path": "BendGame/Saved/Config/*/GameUserSettings.ini"
+      },
+      "labels": {
+        "GeometryQuality": {
+          "name": { "tr": "Geometri", "en": "Geometry", "ru": "Геометрия" },
+          "set": "days-gone"
+        },
+        "CloudAndFogQuality": {
+          "name": { "tr": "Bulut ve sis", "en": "Clouds and fog", "ru": "Облака и туман" },
+          "set": "days-gone"
+        }
+      },
+      "profiles": [
+        // Kaynak: https://www.pcgamer.com/days-gone-performance-best-graphics-settings
+        {
+          "id": "balanced",
+          "name": { "tr": "Dengeli", "en": "Balanced", "ru": "Сбалансированный" },
+          "description": {
+            "tr": "PC Gamer'ın önerisi: görüntüyü neredeyse hiç bozmayan iki ayarı, geometriyi ve bulut/sisi düşürür. PC Gamer'a göre bu, %20'ye yakın FPS kazandırır. Çözünürlüğe, DLSS/FSR ölçeklemesine ve V-Sync'e dokunulmaz.",
+            "en": "PC Gamer's advice: lowers the two settings that barely affect the image, geometry and clouds/fog. According to PC Gamer this gains just under 20% performance. Resolution, DLSS/FSR upscaling and V-Sync are left untouched.",
+            "ru": "Совет PC Gamer: снижает две настройки, почти не влияющие на картинку, — геометрию и облака/туман. По данным PC Gamer, это даёт почти 20% FPS. Разрешение, масштабирование DLSS/FSR и V-Sync не меняются."
+          },
+          "values": {
+            "GeometryQuality": "0",
+            "CloudAndFogQuality": "0"
           }
         }
       ]

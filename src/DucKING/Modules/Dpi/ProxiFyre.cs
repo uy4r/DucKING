@@ -129,6 +129,7 @@ public static class ProxiFyre
     {
         var source = Path.Combine(AppPaths.BundledToolsDir, "proxifyre");
         Directory.CreateDirectory(InstallDir);
+        FolderSecurity.RemoveForeignFiles(InstallDir, source);
         foreach (var file in Directory.EnumerateFiles(source))
             File.Copy(file, Path.Combine(InstallDir, Path.GetFileName(file)), overwrite: true);
     }
@@ -158,9 +159,8 @@ public static class ProxiFyre
     /// </summary>
     private static void LockDownFolder()
     {
-        if (!FolderSecurity.IsProtected(AppPaths.DataDir))
-            FolderSecurity.Protect(AppPaths.DataDir, allowUsersRead: true);
-        FolderSecurity.ProtectExclusively(InstallDir);
+        FolderSecurity.EnsureProtected(AppPaths.DataDir);
+        FolderSecurity.Protect(InstallDir, allowUsersRead: false);
     }
 
     /// <summary>ProxiFyre kendi günlüğünü (NLog) klasöründeki logs\ altına yazar.</summary>

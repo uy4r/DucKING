@@ -24,20 +24,28 @@ public static class BackupStore
         get
         {
             if (_entries is not null) return _entries;
+            if (!File.Exists(AppPaths.BackupFile)) return _entries = new();
             try
             {
-                _entries = File.Exists(AppPaths.BackupFile)
-                    ? JsonSerializer.Deserialize<Dictionary<string, Entry>>(File.ReadAllText(AppPaths.BackupFile)) ?? new()
-                    : new();
+                return _entries = JsonSerializer.Deserialize<Dictionary<string, Entry>>(File.ReadAllText(AppPaths.BackupFile)) ?? new();
             }
-            catch (Exception ex)
+            catch (JsonException ex)
             {
-                Log.Error("Yedek dosyası okunamadı, yeni dosya ile devam ediliyor", ex);
-                _entries = new();
+                // Özgün değerler yalnızca bu dosyada: üzerine yazılmaz, kenara alınır. Dosya okunamıyorsa (IOException) işlem durur.
+                var damaged = $"{AppPaths.BackupFile}{DamagedSuffix}{DateTime.Now:yyyyMMdd-HHmmss}";
+                File.Move(AppPaths.BackupFile, damaged);
+                Log.Error("Yedek dosyası bozuk", ex);
+                Log.Notify(Loc.T($"Yedek dosyası bozuk; {Path.GetFileName(damaged)} adıyla saklandı.", $"The backup file is damaged; it was kept as {Path.GetFileName(damaged)}.",
+                    $"Файл резервной копии повреждён; он сохранён как {Path.GetFileName(damaged)}."), isError: true);
+                return _entries = new();
             }
-            return _entries;
         }
     }
+
+    private const string DamagedSuffix = ".bozuk-";
+
+    /// <summary>Kenara alınmış bozuk bir yedek var mı (varsa kaldırırken veri klasörü silinmez).</summary>
+    public static bool HasDamagedFile => Directory.EnumerateFiles(AppPaths.DataDir, Path.GetFileName(AppPaths.BackupFile) + DamagedSuffix + "*").Any();
 
     /// <summary>Anahtar için yedek yoksa <paramref name="capture"/> ile alınan değeri saklar.</summary>
     /// <returns>Yeni bir yedek eklendiyse true.</returns>
@@ -94,7 +102,11 @@ public static class BackupStore
     private static void Save()
     {
         var tmp = AppPaths.BackupFile + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(Entries, new JsonSerializerOptions { WriteIndented = true }));
+        using (var stream = File.Create(tmp))
+        {
+            JsonSerializer.Serialize(stream, Entries, new JsonSerializerOptions { WriteIndented = true });
+            stream.Flush(flushToDisk: true); // Elektrik kesilirse yerine boş dosya geçmesin.
+        }
         File.Move(tmp, AppPaths.BackupFile, overwrite: true);
     }
 }

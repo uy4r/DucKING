@@ -189,6 +189,24 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <!-- Profili olan ama bu bilgisayarda bulunmayan oyunlar -->
+            <StackPanel x:Name="OtherPanel" Margin="0,14,0,0" Visibility="Collapsed">
+                <TextBlock Text="{core:Loc games.other}" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{core:Loc games.otherHint}" Style="{StaticResource Dim}" Margin="0,6,0,12" />
+                <ItemsControl x:Name="OtherGames">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource Surface2}" CornerRadius="8" Padding="12,7" Margin="0,0,8,8">
+                                <TextBlock Text="{Binding}" FontSize="13" Foreground="{StaticResource TextDim}" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

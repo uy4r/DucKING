@@ -7,6 +7,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{261B8DC9-181
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DucKING", "src\DucKING\DucKING.csproj", "{A0A0EF76-18F4-4965-82BC-C1C650AE6833}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DucKING.Tests", "tests\DucKING.Tests\DucKING.Tests.csproj", "{D0648098-09F6-458E-B4AB-E127BD317A68}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -20,8 +24,13 @@ Global
 		{A0A0EF76-18F4-4965-82BC-C1C650AE6833}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A0A0EF76-18F4-4965-82BC-C1C650AE6833}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A0A0EF76-18F4-4965-82BC-C1C650AE6833}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D0648098-09F6-458E-B4AB-E127BD317A68}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D0648098-09F6-458E-B4AB-E127BD317A68}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D0648098-09F6-458E-B4AB-E127BD317A68}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D0648098-09F6-458E-B4AB-E127BD317A68}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{A0A0EF76-18F4-4965-82BC-C1C650AE6833} = {261B8DC9-181D-4289-953B-641C338369B6}
+		{D0648098-09F6-458E-B4AB-E127BD317A68} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="0.4.4.0" name="DucKING.app"/>
+  <assemblyIdentity version="0.4.5.0" name="DucKING.app"/>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-        <!-- DNS, servis ve HKLM ayarlarÄ± yÃ¶netici yetkisi ister -->
+        <!-- DNS, servis ve HKLM ayarları yönetici yetkisi ister -->
         <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
       </requestedPrivileges>
     </security>
