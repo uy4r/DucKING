@@ -19,11 +19,14 @@ public enum FinderOutcome
     NothingBetter,
 }
 
+/// <param name="Option">Aracın kurulumdaki seçeneği (liste kullanımı, tarayıcılar); deneme kurulacak argümanların aynısıyla yapılır.</param>
+public sealed record FinderCandidate(DpiTool Tool, DpiPreset Preset, bool Option);
+
 /// <param name="Failed">Seçilen presetle (ya da araçsız) açılmayan sitelerin adları.</param>
-public sealed record FinderResult(FinderOutcome Outcome, DpiPreset? Preset, int Passed, int Total, IReadOnlyList<string> Failed);
+public sealed record FinderResult(FinderOutcome Outcome, FinderCandidate? Best, int Passed, int Total, IReadOnlyList<string> Failed);
 
 /// <summary>
-/// Bir aracın presetlerini servis kurmadan sırayla kısa süre çalıştırıp engelli sitelerin gerçekten açılıp açılmadığına
+/// Üç aracın presetlerini servis kurmadan sırayla kısa süre çalıştırıp engelli sitelerin gerçekten açılıp açılmadığına
 /// bakar (zapret'in blockcheck aracındaki fikir). Önce araçsız ölçülür; site engeli yoksa preset aranmaz. Kurulu
 /// DPI servisleri deneme boyunca durdurulur; daha iyi bir preset bulunamazsa yeniden başlatılır.
 /// Discord sesli sohbet (UDP) gerçek bir ses sunucusu gerektirdiğinden denenmez.
@@ -51,10 +54,36 @@ public static class PresetFinder
     /// <summary>Deneme sırasında ByeDPI'ın dinlediği port (kurulumdaki 1080 ile karışmasın).</summary>
     private const int TestSocksPort = 10801;
 
-    /// <param name="presets">Denenme sırası; eşit sonuçlarda öndeki seçilir.</param>
-    /// <param name="option">Kurulumdaki seçenek; denemeler kurulacak argümanların aynısıyla yapılır.</param>
+    /// <summary>Arama sürerken servisler durdurulmuştur; engel nöbetçisi bu sırada denetim yapmaz.</summary>
+    public static bool IsRunning { get; private set; }
+
+    /// <summary>
+    /// Denenme sırası: önce kullanıcının seçtiği araç, sonra diğerleri; başka ülkeye özel presetler en sona kalır.
+    /// Diğer araçlar önerilen seçenekleriyle denenir.
+    /// </summary>
+    public static IReadOnlyList<FinderCandidate> Candidates(DpiTool first, bool firstOption, DpiRegion region) =>
+        DpiService.Tools.OrderBy(t => t == first ? 0 : 1)
+            .SelectMany(t => t.Presets.Select(p => new FinderCandidate(t, p, t != first || firstOption)))
+            .OrderBy(c => c.Preset.Region == DpiRegion.None || c.Preset.Region == region ? 0 : 1)
+            .ToList();
+
+    /// <param name="candidates">Denenme sırası; eşit sonuçlarda öndeki seçilir.</param>
     /// <param name="progress">Kullanıcıya gösterilecek ilerleme metni.</param>
-    public static async Task<FinderResult> RunAsync(DpiTool tool, IReadOnlyList<DpiPreset> presets, bool option, IProgress<string> progress)
+    /// <param name="stop">Durdurulursa önceki kurulum geri başlatılır ve <see cref="OperationCanceledException"/> fırlatılır.</param>
+    public static async Task<FinderResult> RunAsync(IReadOnlyList<FinderCandidate> candidates, IProgress<string> progress, CancellationToken stop)
+    {
+        IsRunning = true;
+        try
+        {
+            return await SearchAsync(candidates, progress, stop);
+        }
+        finally
+        {
+            IsRunning = false;
+        }
+    }
+
+    private static async Task<FinderResult> SearchAsync(IReadOnlyList<FinderCandidate> candidates, IProgress<string> progress, CancellationToken stop)
     {
         var paused = await Task.Run(DpiService.PauseAll);
         var installed = false;
@@ -66,29 +95,57 @@ public static class PresetFinder
             if (baseline.Count == 0)
                 return new FinderResult(FinderOutcome.NotBlocked, null, Targets.Length, Targets.Length, []);
 
-            await Task.Run(() => DpiService.CopyTool(tool));
-            (DpiPreset Preset, List<string> Failed)? best = null;
-            for (var i = 0; i < presets.Count; i++)
+            (FinderCandidate Candidate, List<string> Failed)? best = null;
+            var broken = new Dictionary<DpiTool, Exception>();
+            DpiTool? ready = null;
+            for (var i = 0; i < candidates.Count; i++)
             {
-                var preset = presets[i];
-                progress.Report(Loc.T($"Deneniyor: {preset.Name} ({i + 1}/{presets.Count})…",
-                    $"Testing: {preset.Name} ({i + 1}/{presets.Count})…",
-                    $"Проверка: {preset.Name} ({i + 1}/{presets.Count})…"));
+                stop.ThrowIfCancellationRequested();
+                var (tool, preset, _) = candidates[i];
+                if (broken.ContainsKey(tool)) continue;
+                progress.Report(Loc.T($"Deneniyor: {tool.Name} · {preset.Name} ({i + 1}/{candidates.Count})…",
+                    $"Testing: {tool.Name} · {preset.Name} ({i + 1}/{candidates.Count})…",
+                    $"Проверка: {tool.Name} · {preset.Name} ({i + 1}/{candidates.Count})…"));
 
-                var failed = await TryPresetAsync(tool, preset, option);
+                if (tool != ready)
+                {
+                    try
+                    {
+                        // Her aracın kendi WinDivert sürümü var; öncekinin sürücüsü yüklü kalırsa yenisi açılamaz.
+                        await Task.Run(() =>
+                        {
+                            DpiService.UnloadDriver();
+                            DpiService.CopyTool(tool);
+                        });
+                        ready = tool;
+                    }
+                    catch (Exception ex)
+                    {
+                        // Ör. antivirüs bir aracın dosyalarını silmiş; diğer araçlar yine denenir.
+                        Log.Error($"PresetFinder: {tool.Name} hazırlanamadı", ex);
+                        broken[tool] = ex;
+                        continue;
+                    }
+                }
+
+                var failed = await TryPresetAsync(candidates[i]);
                 Log.Info($"PresetFinder: {tool.Name} / {preset.Name}: {Targets.Length - failed.Count}/{Targets.Length}"
                          + (failed.Count > 0 ? $" ({string.Join(", ", failed)})" : ""));
-                if (best is null || failed.Count < best.Value.Failed.Count) best = (preset, failed);
+                if (best is null || failed.Count < best.Value.Failed.Count) best = (candidates[i], failed);
                 if (failed.Count == 0) break;
             }
 
+            stop.ThrowIfCancellationRequested();
+            if (best is null && broken.Count > 0) throw new InvalidOperationException(broken.Values.First().Message);
             if (best is not { } winner || winner.Failed.Count >= baseline.Count)
                 return new FinderResult(FinderOutcome.NothingBetter, null, Targets.Length - baseline.Count, Targets.Length, baseline);
 
-            progress.Report(Loc.T($"Kuruluyor: {winner.Preset.Name}…", $"Installing: {winner.Preset.Name}…", $"Установка: {winner.Preset.Name}…"));
-            await Task.Run(() => DpiService.Install(tool, winner.Preset, option));
+            var (bestTool, bestPreset, bestOption) = winner.Candidate;
+            progress.Report(Loc.T($"Kuruluyor: {bestTool.Name} · {bestPreset.Name}…", $"Installing: {bestTool.Name} · {bestPreset.Name}…",
+                $"Установка: {bestTool.Name} · {bestPreset.Name}…"));
+            await Task.Run(() => DpiService.Install(bestTool, bestPreset, bestOption));
             installed = true;
-            return new FinderResult(FinderOutcome.Installed, winner.Preset, Targets.Length - winner.Failed.Count, Targets.Length, winner.Failed);
+            return new FinderResult(FinderOutcome.Installed, winner.Candidate, Targets.Length - winner.Failed.Count, Targets.Length, winner.Failed);
         }
         finally
         {
@@ -98,8 +155,9 @@ public static class PresetFinder
     }
 
     /// <summary>Preseti geçici bir süreç olarak başlatır, siteleri dener, süreci kapatır. Döner: açılmayan siteler.</summary>
-    private static async Task<List<string>> TryPresetAsync(DpiTool tool, DpiPreset preset, bool option)
+    private static async Task<List<string>> TryPresetAsync(FinderCandidate candidate)
     {
+        var (tool, preset, option) = candidate;
         var isProxy = tool == DpiService.ByeDpi;
         var args = DpiService.BuildArguments(tool, preset, option, TestSocksPort);
         Process? process = null;
@@ -156,6 +214,13 @@ public static class PresetFinder
 
         var results = await Task.WhenAll(Targets.Select(async t => (t.Name, Ok: await OpensAsync(t.Tls12 ? http12 : http, t.Url))));
         return results.Where(r => !r.Ok).Select(r => r.Name).ToList();
+    }
+
+    /// <summary>Discord şu an açılıyor mu (engel nöbetçisi için). ByeDPI yalnızca kendi proxy'si üzerinden denenebilir.</summary>
+    internal static async Task<bool> OpensDiscordAsync(int? socksPort)
+    {
+        using var http = CreateClient(socksPort, tls12Only: false);
+        return await OpensAsync(http, Targets[0].Url);
     }
 
     private static HttpClient CreateClient(int? socksPort, bool tls12Only)

@@ -33,6 +33,7 @@ public static class UiText
         ["nav.system"] = ("Sistem", "System", "Система"),
         ["nav.dns"] = ("Oyuncu DNS", "Gaming DNS", "Игровой DNS"),
         ["nav.dpi"] = ("DPI engel aşma", "DPI bypass", "Обход DPI"),
+        ["nav.ping"] = ("Oyun sunucuları", "Game servers", "Игровые серверы"),
         ["nav.performance"] = ("Performans", "Performance", "Производительность"),
         ["nav.privacy"] = ("Reklam ve gizlilik", "Ads and privacy", "Реклама и конфиденциальность"),
         ["nav.startup"] = ("Başlangıç uygulamaları", "Startup apps", "Автозагрузка"),
@@ -44,6 +45,7 @@ public static class UiText
         ["home.editHint"] = ("Kutuları sürükleyerek yer değiştir, köşedeki düğmelerle boyutunu seç ya da kaldır.",
             "Drag tiles to rearrange them; use the corner buttons to resize or remove them.",
             "Перетаскивайте плитки, чтобы поменять их местами; кнопки в углу меняют размер или убирают плитку."),
+        ["home.hideNotice"] = ("Gizle", "Hide", "Скрыть"),
         ["home.addWidget"] = ("Widget ekle", "Add widget", "Добавить виджет"),
         ["home.resetLayout"] = ("Varsayılana dön", "Reset to default", "Сбросить"),
         ["home.editName"] = ("Ana sayfayı düzenle", "Edit home page", "Изменить главную"),
@@ -90,6 +92,11 @@ public static class UiText
         ["dns.inUse"] = ("Kullanımda", "In use", "Используется"),
         ["dns.fastest"] = ("En hızlı", "Fastest", "Самый быстрый"),
 
+        ["dns.customTitle"] = ("Kendi DNS'inizi ekleyin", "Add your own DNS", "Добавить свой DNS"),
+        ["dns.customName"] = ("Ad", "Name", "Название"),
+        ["dns.customAddresses"] = ("Adresler (ör. 1.1.1.1, 1.0.0.1)", "Addresses (e.g. 1.1.1.1, 1.0.0.1)", "Адреса (напр. 1.1.1.1, 1.0.0.1)"),
+        ["dns.customDoh"] = ("Şifreli DNS adresi (isteğe bağlı)", "Encrypted DNS address (optional)", "Адрес зашифрованного DNS (необязательно)"),
+        ["common.add"] = ("Ekle", "Add", "Добавить"),
         ["common.remove"] = ("Kaldır", "Remove", "Удалить"),
 
         // ---- DPI ----
@@ -112,6 +119,7 @@ public static class UiText
             "If DNS is blocked, also switch to a secure encrypted DNS (recommended)",
             "При блокировке DNS также перейти на защищённый зашифрованный DNS (рекомендуется)"),
         ["dpi.install"] = ("Kur ve başlat", "Install and start", "Установить и запустить"),
+        ["dpi.stop"] = ("Durdur", "Stop", "Остановить"),
         ["dpi.installing"] = ("Kuruluyor…", "Installing…", "Установка…"),
         ["dpi.notesTitle"] = ("Bilmeniz gerekenler", "Good to know", "Что нужно знать"),
         ["dpi.notes"] = (
@@ -170,6 +178,13 @@ public static class UiText
         ["about.openData"] = ("Veri klasörünü aç", "Open data folder", "Открыть папку данных"),
         ["about.licenses"] = ("Lisansları göster", "Show licenses", "Показать лицензии"),
         ["about.checkUpdates"] = ("Güncellemeleri denetle", "Check for updates", "Проверить обновления"),
+        ["about.installUpdate"] = ("İndir ve kur", "Download and install", "Скачать и установить"),
+        ["about.moveTitle"] = ("Ayarlarınızı taşıyın", "Move your settings", "Перенос настроек"),
+        ["about.moveText"] = ("Açık ayarlarınızı, DNS'inizi, DPI aracınızı, oyun profillerinizi ve ana sayfa düzeninizi tek dosyaya kaydeder. Format sonrası ya da başka bir bilgisayarda aynı dosyayla geri yüklenir. Başlangıç programları ve kaldırılan uygulamalar dosyaya girmez.",
+            "Saves your tweaks, DNS, DPI tool, game profiles and home page layout to a single file. Load the same file after reinstalling Windows or on another PC. Startup programs and removed apps aren't included.",
+            "Сохраняет включённые настройки, DNS, инструмент обхода DPI, игровые профили и вид главной страницы в один файл. Загрузите его после переустановки Windows или на другом компьютере. Автозагрузка и удалённые приложения в файл не входят."),
+        ["about.export"] = ("Dosyaya kaydet", "Save to file", "Сохранить в файл"),
+        ["about.import"] = ("Dosyadan yükle", "Load from file", "Загрузить из файла"),
         ["about.openRelease"] = ("Sürüm sayfasını aç", "Open release page", "Открыть страницу выпуска"),
         ["about.diagnostics"] = ("Tanılama raporu oluştur", "Create diagnostics report", "Создать отчёт диагностики"),
         ["about.diagnosticsNote"] = ("Tanılama raporu Masaüstüne zip olarak kaydedilir: DucKING günlüğü ve sistem bilgileri (DucKING ve Windows sürümü, arayüz dili, DPI ve DNS durumu). Kullanıcı adınız, bilgisayar adınız ve profil klasörünüz rapordan gizlenir; dosya hiçbir yere gönderilmez. Bir sorun bildirirken kendiniz ekleyebilirsiniz.",
@@ -225,5 +240,28 @@ public static class UiText
             "Windows' own data doesn't include CPU temperature; showing it would need an extra driver.",
             "В собственных данных Windows нет температуры процессора; чтобы её показать, нужен дополнительный драйвер."),
         ["hw.ram"] = ("Bellek (RAM)", "Memory (RAM)", "Память (RAM)"),
+        ["hw.displays"] = ("Ekranlar", "Displays", "Экраны"),
+        ["hw.maxHz"] = ("en yüksek", "highest", "максимум"),
+
+        // ---- Engel nöbetçisi ----
+        ["watch.title"] = ("Engel nöbetçisi", "Block watcher", "Наблюдение за блокировкой"),
+        ["watch.text"] = ("DucKING saatin yanında küçük bir simge olarak kalır, bilgisayarla birlikte başlar ve 5 dakikada bir Discord'un açılıp açılmadığına bakar. Engel değişip Discord açılmaz olursa haber verir. Açıkken pencereyi kapatmak programı kapatmaz; çıkmak için simgeye sağ tıklayın.",
+            "DucKING stays as a small icon next to the clock, starts with your PC and checks every 5 minutes whether Discord opens. If the block changes and Discord stops opening, it tells you. While this is on, closing the window doesn't exit the program; right-click the icon to exit.",
+            "DucKING остаётся маленьким значком рядом с часами, запускается вместе с компьютером и каждые 5 минут проверяет, открывается ли Discord. Если блокировка изменится и Discord перестанет открываться, программа сообщит об этом. Пока это включено, закрытие окна не завершает программу; чтобы выйти, щёлкните значок правой кнопкой."),
+
+        // ---- Oyun sunucuları ----
+        ["ping.subtitle"] = ("Oyun sunucularına olan pinginizi, dalgalanmayı ve paket kaybını ölçer. Her sunucuya 5 saniye boyunca 20 küçük paket gönderilir.",
+            "Measures your ping, jitter and packet loss to game servers. Sends 20 small packets to each server over 5 seconds.",
+            "Измеряет пинг, джиттер и потери пакетов до игровых серверов. На каждый сервер отправляется 20 небольших пакетов за 5 секунд."),
+        ["ping.measure"] = ("Yeniden ölç", "Measure again", "Измерить снова"),
+        ["ping.note"] = ("Oyunun içinde görünen ping biraz farklı olabilir. Tek tük kayıp normaldir; her sunucuda birden kayıp varsa sorun büyük olasılıkla kendi bağlantınızdadır. Valorant ve League of Legends sunucuları pinge kapalı olduğu için ölçülemez.",
+            "The ping shown in the game may differ a little. A lost packet here and there is normal; loss on every server at once most likely points to your own connection. Valorant and League of Legends servers don't answer ping, so they can't be measured.",
+            "Пинг в самой игре может немного отличаться. Единичные потери — это нормально; если они есть сразу на всех серверах, дело, скорее всего, в вашем подключении. Серверы Valorant и League of Legends не отвечают на пинг, поэтому измерить их нельзя."),
+
+        // ---- Yenileme hızı onayı ----
+        ["hz.raise"] = ("En yüksek hıza geçir", "Switch to the highest", "Включить максимум"),
+        ["hz.question"] = ("Görüntü düzgün mü?", "Does the picture look right?", "Изображение в порядке?"),
+        ["hz.keep"] = ("Böyle kalsın", "Keep it", "Оставить"),
+        ["hz.undo"] = ("Geri al", "Undo", "Вернуть"),
     };
 }

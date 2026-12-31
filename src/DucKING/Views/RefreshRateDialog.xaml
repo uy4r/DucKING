@@ -1,0 +1,16 @@
+<Window x:Class="DucKING.Views.RefreshRateDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:DucKING.Core"
+        Title="DucKING" Width="440" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" Topmost="True"
+        Background="{StaticResource Surface}" Foreground="{StaticResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI">
+    <StackPanel Margin="24,20">
+        <TextBlock Text="{core:Loc hz.question}" Style="{StaticResource SectionTitle}" />
+        <TextBlock x:Name="CountdownText" Style="{StaticResource Dim}" Margin="0,8,0,18" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="{core:Loc hz.undo}" IsCancel="True" Margin="0,0,10,0" />
+            <Button Content="{core:Loc hz.keep}" Style="{StaticResource PrimaryButton}" Click="Keep_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>

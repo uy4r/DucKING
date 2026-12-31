@@ -56,6 +56,7 @@ public partial class HomeView : UserControl, IRefreshable
         await TweakCatalog.RefreshAllAsync();
         ShowCount(TweakCatalog.Performance, PerfOn, PerfTotal, PerfBar);
         ShowCount(TweakCatalog.Privacy, PrivacyOn, PrivacyTotal, PrivacyBar);
+        await RefreshNoticesAsync();
 
         var dnsBlocked = DnsService.IsDiscordBlockedByDnsAsync();
         var (adapters, dpi, startup, games) = await Task.Run(() =>
@@ -218,7 +219,7 @@ public partial class HomeView : UserControl, IRefreshable
         try
         {
             await DiscordGuard.RunAsync(() => Task.Run(() => DnsService.Apply(provider, enableDoh: true)));
-            var encrypted = DnsService.SupportsDoh ? Loc.T(" (şifreli)", " (encrypted)", " (с шифрованием)") : "";
+            var encrypted = DnsService.WillEncrypt(provider, enableDoh: true) ? Loc.T(" (şifreli)", " (encrypted)", " (с шифрованием)") : "";
             Log.Notify(Loc.T($"DNS {provider.Name}{encrypted} olarak ayarlandı.", $"DNS set to {provider.Name}{encrypted}.",
                 $"DNS изменён на {provider.Name}{encrypted}."));
         }

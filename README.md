@@ -47,15 +47,17 @@ gerekir. .NET kurmanız gerekmez, program kendi çalışma zamanıyla gelir.
 
 | | |
 | --- | --- |
-| **Ana sayfa** | Taşınabilen ve 1×1, 2×1, 2×2 boyutlarına getirilebilen kutular: DNS hızları, DPI durumu, canlı ping, ekran kartı sıcaklığı, tek tıkla oyuncu modu. |
-| **Oyuncu DNS** | 6 sağlayıcıyı (Cloudflare, Google, Quad9, AdGuard, OpenDNS, Control D) gerçek DNS sorgusuyla ölçer, bağlantınıza en hızlısını tek tıkla ayarlar, Windows 11'de şifreli DNS'i (DoH) açar. İnternet sağlayıcınızın DNS'i Discord için sahte adres veriyorsa uyarır. |
-| **DPI engel aşma** | GoodbyeDPI, zapret ya da ByeDPI'ı (ProxiFyre ile) Windows servisi olarak kurar; bilgisayar açılınca kendiliğinden çalışır. Türk Telekom, Superonline, Kablonet, Turkcell ve Vodafone presetleri ile Rusya için presetler vardır. **En iyi ayarı bul**, presetleri sırayla dener ve Discord, YouTube ve Roblox'u en iyi açanı kurar. |
+| **Ana sayfa** | Taşınabilen ve 1×1, 2×1, 2×2 boyutlarına getirilebilen kutular: DNS hızları, DPI durumu, canlı ping, ekran kartı sıcaklığı, tek tıkla oyuncu modu. Ekranınız düşük Hz'de kalmışsa ya da Windows, DucKING'in yaptığı bir ayarı geri almışsa burada bildirir ve tek tıkla düzeltir. |
+| **Oyuncu DNS** | 6 sağlayıcıyı (Cloudflare, Google, Quad9, AdGuard, OpenDNS, Control D) gerçek DNS sorgusuyla ölçer, bağlantınıza en hızlısını tek tıkla ayarlar, Windows 11'de şifreli DNS'i (DoH) açar. İnternet sağlayıcınızın DNS'i Discord için sahte adres veriyorsa uyarır. Kendi DNS'inizi de ekleyebilirsiniz. |
+| **DPI engel aşma** | GoodbyeDPI, zapret ya da ByeDPI'ı (ProxiFyre ile) Windows servisi olarak kurar; bilgisayar açılınca kendiliğinden çalışır. Türk Telekom, Superonline, Kablonet, Turkcell ve Vodafone presetleri ile Rusya için presetler vardır. **En iyi ayarı bul**, üç aracın presetlerini sırayla dener ve Discord, YouTube ve Roblox'u en iyi açanı kurar. **Engel nöbetçisi** açıksa DucKING saatin yanında kalır, Discord açılmaz olursa haber verir. |
+| **Oyun sunucuları** | Counter-Strike 2, Fortnite ve Overwatch 2 sunucularına olan pinginizi, dalgalanmayı ve paket kaybını ölçer. |
 | **Oyunlar** | Bilgisayardaki oyunları Steam, Epic ve Riot kütüphanelerinde bulur ve hazır grafik profillerini oyunun kendi ayar dosyasına yazar. Önce orijinal dosyayı yedekler. Karta tıklayınca kenar yumuşatma, gölge, doku gibi her ayarın şu anki ve profildeki değeri tablo olarak görünür. |
-| **Donanım** | Ekran kartı sıcaklığı, kullanımı ve VRAM'i, işlemci kullanımı ve saat hızı, bellek. Ek sürücü kurmaz, Windows'un kendi verilerini okur. |
+| **Donanım** | Ekran kartı sıcaklığı, kullanımı ve VRAM'i, işlemci kullanımı ve saat hızı, bellek, ekranların yenileme hızı. Ek sürücü kurmaz, Windows'un kendi verilerini okur. |
 | **Performans** | Nihai Performans güç planı, Oyun Modu, arka plan oyun kaydı (Game DVR), ağ kısıtlaması, Nagle algoritması, fare ivmesi, HAGS ve daha fazlası. |
 | **Reklam ve gizlilik** | Başlat menüsündeki Bing araması, reklamlar ve öneriler, Copilot, Recall, Widget'lar ve telemetri. |
 | **Başlangıç ve uygulamalar** | Açılışta çalışan programları Görev Yöneticisi'yle aynı yöntemle kapatır; Haberler, Clipchamp, Teams gibi önceden yüklü uygulamaları kaldırır (Xbox uygulamalarına dokunmaz). |
 | **Discord'u yeniden başlatma** | DNS ya da DPI ayarı değişirken açık Discord kapatılır ve işlem bitince yeniden açılır, böylece yeni ayar hemen geçerli olur. |
+| **Ayarlarınızı taşıyın** | Açık ayarları, DNS'i, DPI aracını, oyun profillerini ve ana sayfa düzenini tek dosyaya kaydeder; format sonrası ya da başka bir bilgisayarda aynı dosyayla geri yükler. |
 
 ## Ekran görüntüleri
 
@@ -72,12 +74,13 @@ gerekir. .NET kurmanız gerekmez, program kendi çalışma zamanıyla gelir.
 - **Her ayar geri alınabilir.** Değiştirilen her değerin orijinali
   `C:\ProgramData\DucKING\backup.json` dosyasında saklanır; ayarı kapatınca geri yüklenir. Tek tıkla
   oyuncu modu, isterseniz önce sistem geri yükleme noktası oluşturur.
-- **Kaldırması temizdir.** Kaldırırken DPI servisleri, ProxiFyre ve güvenlik duvarı kuralı silinir;
+- **Kaldırması temizdir.** Kaldırırken DPI servisleri, ProxiFyre, güvenlik duvarı kuralı ve açılış görevi silinir;
   isterseniz DucKING'in değiştirdiği performans, gizlilik, DNS ve oyun ayarları da eski hâline döner.
 - **Veri toplamaz.** DucKING'de telemetri ya da istatistik yoktur. Ağa yalnızca şunlar için çıkar: DNS
   hız testi, discord.com'a ping, DNS engeli denetimi, GitHub'dan yeni sürüm ve profil dosyası denetimi
-  (yalnızca bildirir, kendiliğinden bir şey kurmaz) ve "En iyi ayarı bul" sırasında sitelerin açılıp
-  açılmadığına bakmak.
+  (yalnızca bildirir; yeni sürümü ancak siz "İndir ve kur"a basınca indirir), "En iyi ayarı bul" sırasında
+  sitelerin açılıp açılmadığına bakmak, "Oyun sunucuları" sayfasında sunuculara ping atmak ve engel
+  nöbetçisi açıksa Discord'un açılıp açılmadığını denetlemek.
 - **Antivirüs uyarısı.** GoodbyeDPI ve zapret, paketleri işlemek için WinDivert sürücüsünü kullanır; bazı
   antivirüs programları bunu yanlışlıkla tehdit olarak gösterebilir. Tüm araçlar açık kaynaktır ve
   kaynakları aşağıda listelenmiştir.
@@ -147,7 +150,7 @@ src/DucKING/
   Views/             Sayfalar
   Tools/             Paketlenen DPI araçları
 installer/           Inno Setup betiği
-tests/               Geri alma, yedekleme ve klasör izinleri testleri (dotnet test)
+tests/               Geri alma, yedekleme, klasör izinleri ve girdi denetimi testleri (dotnet test)
 ```
 
 ## Teşekkürler ve lisans

@@ -9,10 +9,14 @@ namespace DucKING.Core;
 
 /// <param name="Version">Sürüm etiketinden okunan sürüm (ör. v0.5.0 → 0.5.0).</param>
 /// <param name="PageUrl">GitHub'daki sürüm sayfası; yalnızca bu deponun github.com adresi kabul edilir.</param>
-public sealed record UpdateInfo(Version Version, string Tag, string PageUrl);
+/// <param name="Setup">Programın kendi indirebileceği kurulum dosyası; sürümde yoksa ya da özeti yazmıyorsa null.</param>
+public sealed record UpdateInfo(Version Version, string Tag, string PageUrl, UpdateSetup? Setup);
+
+/// <param name="Sha256">GitHub'ın dosya için yayımladığı özet (küçük harfli onaltılık).</param>
+public sealed record UpdateSetup(string Url, long Size, string Sha256);
 
 /// <summary>
-/// Yeni sürüm denetimi: yalnızca bildirir, hiçbir şey indirmez ya da kurmaz. GitHub'ın herkese açık
+/// Yeni sürüm denetimi: yalnızca bildirir; indirip kurmak kullanıcının düğmeye basmasıyla olur (<see cref="Updater"/>). GitHub'ın herkese açık
 /// "son sürüm" adresine tek bir GET isteği atılır; istekte DucKING'in sürümü dışında hiçbir bilgi gönderilmez.
 /// <see cref="Repository"/> boşken özellik tamamen kapalıdır ve ağa hiç çıkılmaz.
 /// </summary>
@@ -65,9 +69,9 @@ public static partial class UpdateChecker
         }
 
         Available = latest;
-        Log.Notify(Loc.T($"Yeni sürüm çıktı: DucKING {latest.Tag}. Sürüm sayfasını Hakkında bölümünden açabilirsiniz.",
-            $"A new version is out: DucKING {latest.Tag}. You can open its release page from About.",
-            $"Вышла новая версия: DucKING {latest.Tag}. Страницу выпуска можно открыть в разделе «О программе»."));
+        Log.Notify(Loc.T($"Yeni sürüm çıktı: DucKING {latest.Tag}. Hakkında bölümünden güncelleyebilirsiniz.",
+            $"A new version is out: DucKING {latest.Tag}. You can update from About.",
+            $"Вышла новая версия: DucKING {latest.Tag}. Обновить можно в разделе «О программе»."));
         return latest;
     }
 
@@ -102,7 +106,23 @@ public static partial class UpdateChecker
         var url = root.TryGetProperty("html_url", out var u) && u.ValueKind == JsonValueKind.String ? u.GetString() : null;
         if (url is null || !url.StartsWith(expected, StringComparison.OrdinalIgnoreCase) || !Uri.TryCreate(url, UriKind.Absolute, out _))
             url = $"{expected}releases/latest";
-        return new UpdateInfo(version, tag.Trim(), url);
+        return new UpdateInfo(version, tag.Trim(), url, FindSetup(root, repository));
+    }
+
+    private static UpdateSetup? FindSetup(JsonElement release, string repository)
+    {
+        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
+        foreach (var asset in assets.EnumerateArray())
+        {
+            string Text(string name) => asset.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
+            var url = Text("browser_download_url");
+            var digest = DigestPattern().Match(Text("digest"));
+            if (SetupPattern().IsMatch(Text("name")) && digest.Success
+                && url.StartsWith($"https://github.com/{repository}/releases/download/", StringComparison.OrdinalIgnoreCase)
+                && asset.TryGetProperty("size", out var size) && size.TryGetInt64(out var bytes) && bytes is > 0 and < Updater.MaxBytes)
+                return new UpdateSetup(url, bytes, digest.Groups[1].Value);
+        }
+        return null;
     }
 
     /// <summary>"v0.4.0", "0.4", "v1.2.3-beta" gibi etiketlerden sürümü okur; sayılardan sonraki ek (-beta, rc1) yok sayılır.</summary>
@@ -117,6 +137,12 @@ public static partial class UpdateChecker
 
     [GeneratedRegex(@"^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$")]
     private static partial Regex RepositoryPattern();
+
+    [GeneratedRegex(@"^DucKING-Setup-[\d.]+\.exe$")]
+    private static partial Regex SetupPattern();
+
+    [GeneratedRegex("^sha256:([0-9a-f]{64})$")]
+    private static partial Regex DigestPattern();
 
     [GeneratedRegex(@"^[vV]?(\d{1,9}(?:\.\d{1,9}){1,3})(?![\d.]*\d)")]
     private static partial Regex TagPattern();

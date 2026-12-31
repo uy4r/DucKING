@@ -148,12 +148,12 @@ public static partial class DiagnosticsReport
     }
 
     /// <summary>
-    /// Listedeki sağlayıcıların ve IPv4 adresleri olduğu gibi yazılır (modem ya da internet sağlayıcısının sunucusu).
+    /// Hazır sağlayıcıların ve IPv4 adresleri olduğu gibi yazılır (modem ya da internet sağlayıcısının sunucusu).
     /// Diğer IPv6 adresleri gizlenir: modemin genel IPv6 adresi bağlantının ön ekini, yani kabaca kimliğini gösterir.
     /// </summary>
     private static string DescribeServer(string server)
     {
-        if (DnsProvider.All.Any(p => p.Ipv4.Contains(server) || p.Ipv6.Contains(server, StringComparer.OrdinalIgnoreCase))) return server;
+        if (DnsProvider.All.Any(p => !p.IsCustom && (p.Ipv4.Contains(server) || p.Ipv6.Contains(server, StringComparer.OrdinalIgnoreCase)))) return server;
         if (!IPAddress.TryParse(server, out var ip) || ip.AddressFamily != AddressFamily.InterNetworkV6) return server;
         return ip.IsIPv6LinkLocal ? "<IPv6 link-local>" : "<IPv6>";
     }

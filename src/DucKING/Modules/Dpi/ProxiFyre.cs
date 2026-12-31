@@ -16,6 +16,7 @@ public static class ProxiFyre
 
     private static string InstallDir => Path.Combine(AppPaths.InstalledToolsDir, "proxifyre");
     private static string ExePath => Path.Combine(InstallDir, "ProxiFyre.exe");
+    private static string ConfigPath => Path.Combine(InstallDir, "app-config.json");
     private static string PrereqDir => Path.Combine(AppPaths.BundledToolsDir, "prereq");
 
     // Ters bölü içeren değerler tam yolda aranır: Discord klasöründeki Update.exe de yakalanır,
@@ -33,6 +34,22 @@ public static class ProxiFyre
     ];
 
     public static bool IsRunning => NativeServices.IsRunning(ServiceName);
+
+    /// <summary>Tarayıcılar da yönlendiriliyor mu; kurulu değilse ya da okunamıyorsa false.</summary>
+    public static bool IncludesBrowsers
+    {
+        get
+        {
+            try
+            {
+                return File.ReadAllText(ConfigPath).Contains($"\"{BrowserApps[0]}\"", StringComparison.Ordinal);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+    }
 
     /// <summary>
     /// Ön gereksinimleri kurar ve ProxiFyre servisini başlatır.
@@ -149,7 +166,7 @@ public static class ProxiFyre
                 },
             },
         };
-        File.WriteAllText(Path.Combine(InstallDir, "app-config.json"),
+        File.WriteAllText(ConfigPath,
             JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
     }
 

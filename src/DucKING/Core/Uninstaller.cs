@@ -33,6 +33,8 @@ public static class Uninstaller
 
         await Step("DPI servisleri kaldırılamadı", () => Task.Run(DpiService.RemoveAll));
 
+        await Step("Açılış görevi kaldırılamadı", () => Task.Run(AutoStart.Remove));
+
         if (revert)
         {
             // Yalnızca yedeği olan ayarlar geri alınır; DucKING'in dokunmadığı değerler değişmez.

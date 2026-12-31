@@ -245,6 +245,16 @@ public static class DnsService
         return bytes.ToArray();
     }
 
+    /// <summary>DucKING (ya da Windows Ayarlar) bu bağlantıda şifreli DNS'i açmış mı.</summary>
+    public static bool IsEncrypted(IReadOnlyList<NetAdapter> adapters) => adapters.Any(a =>
+    {
+        using var key = Reg.Base(RegistryHive.LocalMachine).OpenSubKey($@"{DohInterfaces}{a.Guid}\DohInterfaceSettings");
+        return key is not null;
+    });
+
+    /// <summary>Bu sağlayıcı uygulanınca sorgular şifrelenecek mi.</summary>
+    public static bool WillEncrypt(DnsProvider provider, bool enableDoh) => enableDoh && SupportsDoh && provider.DohTemplate.Length > 0;
+
     /// <summary>Tüm Ethernet/Wi-Fi adaptörlerinin (bağlı olmayanlar dahil) DNS'ini sağlayıcıya çevirir; istenirse DoH'u da açar.</summary>
     public static void Apply(DnsProvider provider, bool enableDoh)
     {
@@ -254,9 +264,25 @@ public static class DnsService
                 "No Ethernet/Wi-Fi adapter connected to the internet was found.",
                 "Не найден Ethernet/Wi-Fi-адаптер с подключением к интернету."));
 
-        var script = new StringBuilder();
-        var doh = enableDoh && SupportsDoh;
+        var doh = WillEncrypt(provider, enableDoh);
+        foreach (var adapter in adapters) BackupAdapter(adapter);
 
+        var result = ProcessRunner.PowerShell(BuildApplyScript(provider, adapters, doh));
+        if (!result.Success)
+            throw new InvalidOperationException(FirstLine(result.Output));
+
+        foreach (var adapter in adapters)
+        {
+            ClearInterfaceDoh(adapter.Guid);
+            if (doh) SetInterfaceDoh(adapter.Guid, provider);
+        }
+
+        Log.Info($"DNS ayarlandı: {provider.Name} (DoH: {doh}) -> {string.Join(", ", adapters.Select(a => a.Name))}");
+    }
+
+    internal static string BuildApplyScript(DnsProvider provider, IReadOnlyList<NetAdapter> adapters, bool doh)
+    {
+        var script = new StringBuilder();
         if (doh)
         {
             foreach (var ip in provider.Ipv4.Concat(provider.Ipv6))
@@ -273,31 +299,20 @@ public static class DnsService
             }
         }
 
+        var v4 = string.Join(",", provider.Ipv4.Select(ProcessRunner.PsQuote));
+        var both = string.Join(",", provider.Ipv4.Concat(provider.Ipv6).Select(ProcessRunner.PsQuote));
         foreach (var adapter in adapters)
         {
-            BackupAdapter(adapter);
-            var v4 = string.Join(",", provider.Ipv4.Select(ProcessRunner.PsQuote));
-            var v6 = string.Join(",", provider.Ipv6.Select(ProcessRunner.PsQuote));
+            var set = $"Set-DnsClientServerAddress -InterfaceIndex {adapter.Index}";
+            // Yalnızca IPv4'ü olan DNS'e geçerken önceki sağlayıcının IPv6 sunucuları devrede kalmasın.
+            var apply = (provider.Ipv6.Length == 0 ? $"{set} -ResetServerAddresses -ErrorAction Stop; " : "") + $"{set} -ServerAddresses @({v4}) -ErrorAction Stop";
             // Bağlı olmayan adaptörde hata işlemi durdurmasın; asıl bağlantının ayarı yine yapılır.
-            script.AppendLine(adapter.IsConnected
-                ? $"Set-DnsClientServerAddress -InterfaceIndex {adapter.Index} -ServerAddresses @({v4})"
-                : $"try {{ Set-DnsClientServerAddress -InterfaceIndex {adapter.Index} -ServerAddresses @({v4}) -ErrorAction Stop }} catch {{ }}");
+            script.AppendLine(adapter.IsConnected ? apply : $"try {{ {apply} }} catch {{ }}");
             // IPv6 kapalı adaptörlerde hata verebilir; bu durumda yalnızca IPv4 yeterli.
-            script.AppendLine($"try {{ Set-DnsClientServerAddress -InterfaceIndex {adapter.Index} -ServerAddresses @({v4},{v6}) }} catch {{ }}");
+            if (provider.Ipv6.Length > 0) script.AppendLine($"try {{ {set} -ServerAddresses @({both}) }} catch {{ }}");
         }
         script.AppendLine("Clear-DnsClientCache");
-
-        var result = ProcessRunner.PowerShell(script.ToString());
-        if (!result.Success)
-            throw new InvalidOperationException(FirstLine(result.Output));
-
-        foreach (var adapter in adapters)
-        {
-            ClearInterfaceDoh(adapter.Guid);
-            if (doh) SetInterfaceDoh(adapter.Guid, provider);
-        }
-
-        Log.Info($"DNS ayarlandı: {provider.Name} (DoH: {doh}) -> {string.Join(", ", adapters.Select(a => a.Name))}");
+        return script.ToString();
     }
 
     /// <summary>DNS'i DucKING'den önceki haline (çoğu zaman modemden otomatik) döndürür.</summary>

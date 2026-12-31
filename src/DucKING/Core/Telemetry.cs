@@ -37,6 +37,9 @@ public sealed partial class Telemetry : IDisposable
     private (ulong Idle, ulong Total)? _lastCpu;
     private int _busy;
 
+    /// <summary>Pencere gizli ya da simge durumundayken ölçüm yapılmaz; oyun sırasında kaynak harcanmaz.</summary>
+    public bool Paused { get; set; }
+
     /// <summary>Ölçümlere abone olur; dönen nesne Dispose edilince abonelik biter.</summary>
     public IDisposable Subscribe(Action<TelemetrySample> handler)
     {
@@ -65,6 +68,7 @@ public sealed partial class Telemetry : IDisposable
 
     private async Task SampleAsync()
     {
+        if (Paused) return;
         // Önceki ölçüm (ör. yavaş ping) bitmeden yenisini başlatma.
         if (Interlocked.Exchange(ref _busy, 1) == 1) return;
         try

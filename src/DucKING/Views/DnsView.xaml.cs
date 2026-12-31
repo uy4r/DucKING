@@ -13,7 +13,6 @@ public partial class DnsView : UserControl, IRefreshable
     public DnsView()
     {
         InitializeComponent();
-        Providers.ItemsSource = DnsProvider.All;
 
         if (!DnsService.SupportsDoh)
         {
@@ -26,6 +25,7 @@ public partial class DnsView : UserControl, IRefreshable
 
     public async Task RefreshAsync()
     {
+        Providers.ItemsSource = DnsProvider.All; // Ayar dosyasından yeni DNS yüklenmiş olabilir.
         var adapters = await Task.Run(DnsService.GetActiveAdapters);
         var active = DnsService.DetectActiveProvider(adapters);
 
@@ -100,10 +100,34 @@ public partial class DnsView : UserControl, IRefreshable
     private async Task ApplyAsync(DnsProvider provider)
     {
         var doh = DohCheck.IsChecked == true;
-        var encrypted = doh && DnsService.SupportsDoh ? Loc.T(" (şifreli)", " (encrypted)", " (с шифрованием)") : "";
+        var encrypted = DnsService.WillEncrypt(provider, doh) ? Loc.T(" (şifreli)", " (encrypted)", " (с шифрованием)") : "";
         await RunBusy(() => DnsService.Apply(provider, doh),
             Loc.T($"DNS {provider.Name}{encrypted} olarak ayarlandı.", $"DNS set to {provider.Name}{encrypted}.",
                 $"DNS изменён на {provider.Name}{encrypted}."));
+    }
+
+    private void AddCustom_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            DnsProvider.AddCustom(new CustomDns(CustomName.Text, CustomAddresses.Text, CustomDoh.Text));
+        }
+        catch (FormatException ex)
+        {
+            Log.Notify(ex.Message, isError: true);
+            return;
+        }
+        Log.Notify(Loc.T($"{CustomName.Text.Trim()} listeye eklendi.", $"{CustomName.Text.Trim()} was added to the list.", $"{CustomName.Text.Trim()} добавлен в список."));
+        CustomName.Text = CustomAddresses.Text = CustomDoh.Text = "";
+        Providers.ItemsSource = DnsProvider.All;
+    }
+
+    private void RemoveCustom_Click(object sender, RoutedEventArgs e)
+    {
+        var provider = (DnsProvider)((FrameworkElement)sender).DataContext;
+        DnsProvider.RemoveCustom(provider);
+        if (provider == _fastest) BestBanner.Visibility = Visibility.Collapsed;
+        Providers.ItemsSource = DnsProvider.All;
     }
 
     private async void Restore_Click(object sender, RoutedEventArgs e) =>

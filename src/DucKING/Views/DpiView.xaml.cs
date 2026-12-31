@@ -14,6 +14,10 @@ public partial class DpiView : UserControl, IRefreshable
     private readonly Dictionary<DpiTool, RadioButton> _toolButtons = new();
     private DpiTool _selected = DpiService.Zapret;
     private bool _presetsChecked;
+    private CancellationTokenSource? _stop;
+
+    /// <summary>Arayüz Rusçaysa Rusya, değilse Türkiye presetleri önce gelir.</summary>
+    private static DpiRegion PreferredRegion => Loc.Current == AppLanguage.Russian ? DpiRegion.Russia : DpiRegion.Turkey;
 
     public DpiView()
     {
@@ -41,9 +45,9 @@ public partial class DpiView : UserControl, IRefreshable
         _toolButtons[_selected].IsChecked = true;
 
         FindButton.Content = Loc.T("En iyi ayarı bul", "Find the best preset", "Подобрать лучший пресет");
-        FindButton.ToolTip = Loc.T("Ayarları sırayla dener ve Discord, YouTube, Roblox'u en iyi açanı kurar (1-2 dakika sürebilir).",
-            "Tries the presets one by one and installs the one that best opens Discord, YouTube and Roblox (may take 1-2 minutes).",
-            "Перебирает пресеты и устанавливает тот, что лучше всего открывает Discord, YouTube и Roblox (может занять 1–2 минуты).");
+        FindButton.ToolTip = Loc.T("Üç aracın ayarlarını sırayla dener ve Discord, YouTube, Roblox'u en iyi açanı kurar (birkaç dakika sürebilir).",
+            "Tries the presets of all three tools one by one and installs the one that best opens Discord, YouTube and Roblox (may take a few minutes).",
+            "Перебирает пресеты всех трёх инструментов и устанавливает тот, что лучше всего открывает Discord, YouTube и Roblox (может занять несколько минут).");
     }
 
     public async Task RefreshAsync()
@@ -94,9 +98,8 @@ public partial class DpiView : UserControl, IRefreshable
     {
         _selected = tool;
 
-        // Bölgeli presetler gruplanır; arayüz Rusçaysa Rusya grubu üstte ve ilk preset seçili olur.
-        var preferred = Loc.Current == AppLanguage.Russian ? DpiRegion.Russia : DpiRegion.Turkey;
-        var view = new ListCollectionView(tool.Presets.OrderBy(p => p.Region == preferred ? 0 : 1).ToList());
+        // Bölgeli presetler gruplanır; kullanıcının bölgesi üstte ve onun ilk preseti seçili olur.
+        var view = new ListCollectionView(tool.Presets.OrderBy(p => p.Region == PreferredRegion ? 0 : 1).ToList());
         if (tool.Presets.Any(p => p.Region != DpiRegion.None))
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(DpiPreset.RegionName)));
         PresetBox.ItemsSource = view;
@@ -158,11 +161,10 @@ public partial class DpiView : UserControl, IRefreshable
 
     private async void Find_Click(object sender, RoutedEventArgs e)
     {
-        var tool = _selected;
-        var option = ListCheck.IsChecked == true;
         var fixDns = DnsFixCheck.IsChecked == true;
-        // Listedeki sırayla (arayüz diline göre önce o bölgenin presetleri) denenir.
-        var presets = PresetBox.Items.Cast<DpiPreset>().ToList();
+        var candidates = PresetFinder.Candidates(_selected, ListCheck.IsChecked == true, PreferredRegion);
+        using var stop = new CancellationTokenSource();
+        _stop = stop;
         await RunBusy(async () =>
         {
             // DNS sahte adres veriyorsa hiçbir preset işe yaramaz; denemelerden önce düzeltilir.
@@ -177,29 +179,44 @@ public partial class DpiView : UserControl, IRefreshable
             }
 
             var progress = new Progress<string>(text => BusyText.Text = text);
-            var result = await PresetFinder.RunAsync(tool, presets, option, progress);
-            return dnsNote + DescribeResult(tool, result);
+            try
+            {
+                return dnsNote + DescribeResult(await PresetFinder.RunAsync(candidates, progress, stop.Token));
+            }
+            catch (OperationCanceledException)
+            {
+                return dnsNote + Loc.T("Arama durduruldu; önceki ayarınız geri yüklendi.", "Search stopped; your previous setup was restored.",
+                    "Поиск остановлен; прежняя настройка восстановлена.");
+            }
         });
+        _stop = null;
     }
 
-    private static string DescribeResult(DpiTool tool, FinderResult r)
+    private void Stop_Click(object sender, RoutedEventArgs e)
+    {
+        _stop?.Cancel();
+        StopButton.IsEnabled = false; // Sürmekte olan deneme bitince (en çok birkaç saniye) durur.
+    }
+
+    private static string DescribeResult(FinderResult r)
     {
         var failed = string.Join(", ", r.Failed);
+        var best = r.Best is { } b ? $"{b.Tool.Name} · {b.Preset.Name}" : "";
         return r.Outcome switch
         {
             FinderOutcome.NotBlocked => Loc.T("Engel bulunamadı: Discord, YouTube ve Roblox araç olmadan da açılıyor. Önceki ayarınız korundu.",
                 "No blocking found: Discord, YouTube and Roblox open without a tool. Your previous setup was kept.",
                 "Блокировок не найдено: Discord, YouTube и Roblox открываются без инструмента. Прежняя настройка сохранена."),
             FinderOutcome.Installed when r.Failed.Count == 0 =>
-                Loc.T($"\"{r.Preset!.Name}\" tüm siteleri açtı ve kuruldu.", $"\"{r.Preset!.Name}\" opened every site and was installed.",
-                    $"«{r.Preset!.Name}» открыл все сайты и установлен.") + VoiceNote + ReopenDiscord,
+                Loc.T($"\"{best}\" tüm siteleri açtı ve kuruldu.", $"\"{best}\" opened every site and was installed.",
+                    $"«{best}» открыл все сайты и установлен.") + VoiceNote + ReopenDiscord,
             FinderOutcome.Installed =>
-                Loc.T($"\"{r.Preset!.Name}\" en iyi sonucu verdi ({r.Passed}/{r.Total} site) ve kuruldu. Açılmayan: {failed}.",
-                    $"\"{r.Preset!.Name}\" gave the best result ({r.Passed}/{r.Total} sites) and was installed. Not opening: {failed}.",
-                    $"«{r.Preset!.Name}» показал лучший результат ({r.Passed}/{r.Total} сайтов) и установлен. Не открываются: {failed}.") + VoiceNote + ReopenDiscord,
-            _ => Loc.T($"{tool.Name} ile engeli aşan bir ayar bulunamadı (açılmayan: {failed}). Başka bir araç deneyin; önceki ayarınız geri yüklendi.",
-                $"No {tool.Name} preset got past the block (not opening: {failed}). Try another tool; your previous setup was restored.",
-                $"Пресет {tool.Name}, обходящий блокировку, не найден (не открываются: {failed}). Попробуйте другой инструмент; прежняя настройка восстановлена."),
+                Loc.T($"\"{best}\" en iyi sonucu verdi ({r.Passed}/{r.Total} site) ve kuruldu. Açılmayan: {failed}.",
+                    $"\"{best}\" gave the best result ({r.Passed}/{r.Total} sites) and was installed. Not opening: {failed}.",
+                    $"«{best}» показал лучший результат ({r.Passed}/{r.Total} сайтов) и установлен. Не открываются: {failed}.") + VoiceNote + ReopenDiscord,
+            _ => Loc.T($"Üç araçta da engeli aşan bir ayar bulunamadı (açılmayan: {failed}). Önceki ayarınız geri yüklendi.",
+                $"No preset of the three tools got past the block (not opening: {failed}). Your previous setup was restored.",
+                $"Ни один пресет трёх инструментов не обошёл блокировку (не открываются: {failed}). Прежняя настройка восстановлена."),
         };
     }
 
@@ -251,9 +268,11 @@ public partial class DpiView : UserControl, IRefreshable
     /// <param name="action">İşi yapar ve başarı mesajını döner.</param>
     private async Task RunBusy(Func<Task<string>> action)
     {
-        IsEnabled = false;
+        Body.IsEnabled = false;
         BusyText.Text = UiText.Get("dpi.installing"); // Ayar bulucu ilerleme metniyle değiştirir.
-        BusyText.Visibility = Visibility.Visible;
+        StopButton.Visibility = _stop is null ? Visibility.Collapsed : Visibility.Visible;
+        StopButton.IsEnabled = true;
+        BusyBar.Visibility = Visibility.Visible;
         try
         {
             // Discord açıksa kapatılır, işlem bitince yeniden açılır (ayar açıksa).
@@ -270,8 +289,8 @@ public partial class DpiView : UserControl, IRefreshable
         }
         finally
         {
-            BusyText.Visibility = Visibility.Collapsed;
-            IsEnabled = true;
+            BusyBar.Visibility = Visibility.Collapsed;
+            Body.IsEnabled = true;
             await RefreshAsync();
         }
     }

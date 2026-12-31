@@ -2,10 +2,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using DucKING.Core;
+using DucKING.Modules.Display;
 
 namespace DucKING.Views;
 
-public partial class HardwareView : UserControl
+public partial class HardwareView : UserControl, IRefreshable
 {
     private const int History = 60;
 
@@ -18,6 +19,14 @@ public partial class HardwareView : UserControl
     {
         InitializeComponent();
         CpuName.Text = Telemetry.CpuName;
+    }
+
+    public async Task RefreshAsync() => Displays.ItemsSource = await Task.Run(DisplayService.GetDisplays);
+
+    private async void RaiseHz_Click(object sender, RoutedEventArgs e)
+    {
+        RefreshRateDialog.Apply((DisplayInfo)((FrameworkElement)sender).DataContext);
+        await RefreshAsync();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e) =>

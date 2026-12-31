@@ -12,6 +12,8 @@
             <WrapPanel x:Name="UpdatePanel" Margin="0,16,0,0">
                 <Button x:Name="CheckUpdateButton" Content="{core:Loc about.checkUpdates}" Margin="0,0,14,0" Click="CheckUpdate_Click" />
                 <TextBlock x:Name="UpdateStatus" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button x:Name="InstallUpdateButton" Content="{core:Loc about.installUpdate}" Style="{StaticResource PrimaryButton}" Margin="0,0,14,0"
+                        Visibility="Collapsed" Click="InstallUpdate_Click" />
                 <Button x:Name="ReleaseButton" Content="{core:Loc about.openRelease}" Style="{StaticResource LinkButton}"
                         VerticalAlignment="Center" Visibility="Collapsed" Click="Release_Click" />
             </WrapPanel>
@@ -38,6 +40,14 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <TextBlock Text="{core:Loc about.moveTitle}" Style="{StaticResource SectionTitle}" Margin="0,22,0,6" />
+            <TextBlock Text="{core:Loc about.moveText}" Style="{StaticResource Dim}" Margin="0,0,0,10" />
+            <WrapPanel>
+                <Button x:Name="ExportButton" Content="{core:Loc about.export}" Margin="0,0,10,0" Click="Export_Click" />
+                <Button x:Name="ImportButton" Content="{core:Loc about.import}" Margin="0,0,14,0" Click="Import_Click" />
+                <TextBlock x:Name="ImportStatus" Style="{StaticResource Dim}" VerticalAlignment="Center" />
+            </WrapPanel>
 
             <TextBlock Text="{core:Loc about.troubleshooting}" Style="{StaticResource SectionTitle}" Margin="0,22,0,10" />
             <WrapPanel>

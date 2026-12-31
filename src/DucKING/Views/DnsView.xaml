@@ -89,13 +89,43 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding AddressText}" FontFamily="{StaticResource MonoFont}" FontSize="12"
                                                Foreground="{StaticResource TextFaint}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Content="{core:Loc common.apply}" Padding="14,6" Click="ApplyProvider_Click" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="{core:Loc common.remove}" Style="{StaticResource LinkButton}" Foreground="{StaticResource TextDim}"
+                                                VerticalAlignment="Center" Margin="10,0,12,0" Click="RemoveCustom_Click"
+                                                Visibility="{Binding CanRemove, Converter={StaticResource BoolToVis}}" />
+                                        <Button Content="{core:Loc common.apply}" Padding="14,6" Click="ApplyProvider_Click" />
+                                    </StackPanel>
                                 </Grid>
                             </Grid>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <TextBlock Text="{core:Loc dns.customTitle}" Style="{StaticResource SectionTitle}" Margin="0,16,0,12" />
+            <Border Style="{StaticResource Card}" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="{core:Loc dns.customName}" Style="{StaticResource TileLabel}" />
+                        <TextBox x:Name="CustomName" MaxLength="30" Margin="0,5,0,0" AutomationProperties.Name="{core:Loc dns.customName}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                        <TextBlock Text="{core:Loc dns.customAddresses}" Style="{StaticResource TileLabel}" />
+                        <TextBox x:Name="CustomAddresses" MaxLength="200" Margin="0,5,0,0" AutomationProperties.Name="{core:Loc dns.customAddresses}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                        <TextBlock Text="{core:Loc dns.customDoh}" Style="{StaticResource TileLabel}" />
+                        <TextBox x:Name="CustomDoh" MaxLength="300" Margin="0,5,0,0" AutomationProperties.Name="{core:Loc dns.customDoh}" />
+                    </StackPanel>
+                    <Button Grid.Column="3" Content="{core:Loc common.add}" VerticalAlignment="Bottom" Click="AddCustom_Click" />
+                </Grid>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

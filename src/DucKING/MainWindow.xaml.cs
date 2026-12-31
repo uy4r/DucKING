@@ -19,6 +19,7 @@ public enum AppPage
     Hardware,
     Dns,
     Dpi,
+    Ping,
     Performance,
     Privacy,
     Startup,
@@ -27,7 +28,7 @@ public enum AppPage
 }
 
 /// <summary>
-/// Üst çubukta hap biçimli sekmeler: Ana sayfa · Oyunlar · Donanım · Ağ ▾ (DNS, DPI) · Sistem ▾
+/// Üst çubukta hap biçimli sekmeler: Ana sayfa · Oyunlar · Donanım · Ağ ▾ (DNS, DPI, oyun sunucuları) · Sistem ▾
 /// (Performans, Gizlilik, Başlangıç, Uygulamalar).
 /// </summary>
 public partial class MainWindow : Window
@@ -52,6 +53,7 @@ public partial class MainWindow : Window
             [AppPage.Hardware] = () => new HardwareView(),
             [AppPage.Dns] = () => new DnsView(),
             [AppPage.Dpi] = () => new DpiView(),
+            [AppPage.Ping] = () => new PingView(),
             [AppPage.Performance] = () => new TweaksView(UiText.Get("nav.performance"),
                 Loc.T("Oyunlarda FPS'i, giriş gecikmesini ve ping'i etkileyen Windows ayarları. Her ayar ayrı ayrı geri alınabilir.",
                     "Windows settings that affect FPS, input latency and ping in games. Each one can be reverted on its own.",
@@ -108,10 +110,34 @@ public partial class MainWindow : Window
 
         _tempTimer.Tick += async (_, _) => await UpdateTemperatureAsync();
         _statusTimer.Tick += async (_, _) => await RefreshBadgesAsync();
-        _tempTimer.Start();
-        _statusTimer.Start();
-        _ = UpdateTemperatureAsync();
+        IsVisibleChanged += (_, _) => UpdateActivity();
+        StateChanged += (_, _) => UpdateActivity();
     }
+
+    /// <summary>Ölçümler yalnızca pencere ekrandayken çalışır.</summary>
+    private void UpdateActivity()
+    {
+        var active = IsVisible && WindowState != WindowState.Minimized;
+        if (active == _tempTimer.IsEnabled) return;
+        Telemetry.Shared.Paused = !active;
+        _tempTimer.IsEnabled = _statusTimer.IsEnabled = active;
+        if (!active) return;
+        _ = UpdateTemperatureAsync();
+        _ = RefreshBadgesAsync();
+    }
+
+    /// <summary>Pencereyi gizliyse de öne getirir; sayfa verilmezse açık olan sayfa yenilenir.</summary>
+    public void ShowFromTray(AppPage? page = null)
+    {
+        var wasHidden = !IsVisible;
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        if (page is not null || wasHidden) Navigate(page ?? Current);
+    }
+
+    /// <summary>Ayar dosyası ana sayfa düzenini değiştirdi; sayfa bir sonraki açılışta yeniden kurulur.</summary>
+    public void ForgetHomePage() => _pages.Remove(AppPage.Home);
 
     private async Task UpdateTemperatureAsync()
     {
@@ -196,11 +222,12 @@ public partial class MainWindow : Window
         SetActive(HomePill, Current == AppPage.Home);
         SetActive(GamesPill, Current == AppPage.Games);
         SetActive(HardwarePill, Current == AppPage.Hardware);
-        SetActive(NetPill, Current is AppPage.Dns or AppPage.Dpi);
+        SetActive(NetPill, Current is AppPage.Dns or AppPage.Dpi or AppPage.Ping);
         SetActive(SystemPill, Current is AppPage.Performance or AppPage.Privacy or AppPage.Startup or AppPage.Apps);
 
         SetActive(DnsRow, Current == AppPage.Dns);
         SetActive(DpiRow, Current == AppPage.Dpi);
+        SetActive(PingRow, Current == AppPage.Ping);
         SetActive(PerformanceRow, Current == AppPage.Performance);
         SetActive(PrivacyRow, Current == AppPage.Privacy);
         SetActive(StartupRow, Current == AppPage.Startup);
@@ -215,6 +242,7 @@ public partial class MainWindow : Window
     private void About_Click(object sender, RoutedEventArgs e) => Navigate(AppPage.About);
     private void Dns_Click(object sender, RoutedEventArgs e) => Navigate(AppPage.Dns);
     private void Dpi_Click(object sender, RoutedEventArgs e) => Navigate(AppPage.Dpi);
+    private void Ping_Click(object sender, RoutedEventArgs e) => Navigate(AppPage.Ping);
     private void Performance_Click(object sender, RoutedEventArgs e) => Navigate(AppPage.Performance);
     private void Privacy_Click(object sender, RoutedEventArgs e) => Navigate(AppPage.Privacy);
     private void Startup_Click(object sender, RoutedEventArgs e) => Navigate(AppPage.Startup);

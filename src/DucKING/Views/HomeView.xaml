@@ -21,6 +21,27 @@
             </StackPanel>
         </Grid>
 
+        <!-- Uyarılar: düşük kalmış yenileme hızı, eski hâline dönmüş ayarlar (HomeView.Notices.cs) -->
+        <ItemsControl x:Name="Notices" DockPanel.Dock="Top" Margin="5,0">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border CornerRadius="12" Padding="16,9" Margin="0,0,0,8" Background="{StaticResource WarningSoft}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <Button Grid.Column="1" Content="{Binding ButtonText}" Padding="14,6" VerticalAlignment="Center" Click="Notice_Click" />
+                            <Button Grid.Column="2" Content="{core:Loc home.hideNotice}" Style="{StaticResource LinkButton}" Foreground="{StaticResource TextDim}"
+                                    Margin="14,0,0,0" VerticalAlignment="Center" Click="HideNotice_Click" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
         <ScrollViewer x:Name="BoardScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" SizeChanged="BoardScroll_SizeChanged">
             <Grid x:Name="Board" />
         </ScrollViewer>

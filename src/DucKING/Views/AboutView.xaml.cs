@@ -3,6 +3,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using DucKING.Core;
+using DucKING.Modules.Discord;
+using DucKING.Modules.Dpi;
 
 namespace DucKING.Views;
 
@@ -43,6 +45,89 @@ public partial class AboutView : UserControl, IRefreshable
         if (UpdateChecker.Available is not { } update) return;
         UpdateStatus.Text = Loc.T($"Yeni sürüm: {update.Tag}", $"New version: {update.Tag}", $"Новая версия: {update.Tag}");
         ReleaseButton.Visibility = Visibility.Visible;
+        InstallUpdateButton.Visibility = update.Setup is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (UpdateChecker.Available is not { Setup: { } setup } update) return;
+        InstallUpdateButton.IsEnabled = CheckUpdateButton.IsEnabled = false;
+        try
+        {
+            var progress = new Progress<int>(p => UpdateStatus.Text = Loc.T($"İndiriliyor: %{p}", $"Downloading: {p}%", $"Загрузка: {p}%"));
+            var path = await Updater.DownloadAsync(setup, progress);
+            if (PresetFinder.IsRunning)
+                throw new InvalidOperationException(Loc.T("Önce DPI ayarı aramasının bitmesini bekleyin.", "Wait for the DPI preset search to finish first.", "Сначала дождитесь окончания подбора пресета DPI."));
+            Log.Info($"{update.Tag} kuruluyor.");
+            ((App)Application.Current).HandOver(path, Updater.SetupArguments);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Güncellenemedi", ex);
+            Log.Notify(Loc.T($"Güncellenemedi: {ex.Message}", $"Couldn't update: {ex.Message}", $"Не удалось обновить: {ex.Message}"), isError: true);
+            ShowAvailableUpdate();
+            InstallUpdateButton.IsEnabled = CheckUpdateButton.IsEnabled = true;
+        }
+    }
+
+    // ---- Ayar dosyası ----
+
+    private async void Export_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { FileName = $"DucKING-{DateTime.Now:yyyy-MM-dd}.json", Filter = SettingsFilter };
+        if (dialog.ShowDialog() != true) return;
+        await RunFileActionAsync(async () =>
+        {
+            await Task.Run(() => SettingsFile.Capture().Write(dialog.FileName));
+            Log.Notify(Loc.T($"Ayarlar kaydedildi: {Path.GetFileName(dialog.FileName)}", $"Settings saved: {Path.GetFileName(dialog.FileName)}",
+                $"Настройки сохранены: {Path.GetFileName(dialog.FileName)}"));
+        });
+    }
+
+    private async void Import_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = SettingsFilter };
+        if (dialog.ShowDialog() != true) return;
+        await RunFileActionAsync(async () =>
+        {
+            var file = SettingsFile.Read(dialog.FileName);
+            if (PresetFinder.IsRunning)
+                throw new InvalidOperationException(Loc.T("Önce DPI ayarı aramasının bitmesini bekleyin.", "Wait for the DPI preset search to finish first.", "Сначала дождитесь окончания подбора пресета DPI."));
+
+            var question = Loc.T("Bu dosyadaki ayarlar uygulanacak:", "These settings will be applied:", "Будут применены настройки из файла:") + $"\n\n{file.Describe()}\n\n"
+                + Loc.T("Dosyada olmayan ayarlara dokunulmaz. Devam edilsin mi?", "Settings that aren't in the file stay as they are. Continue?", "Настройки, которых нет в файле, не изменятся. Продолжить?");
+            if (MessageBox.Show(question, "DucKING", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+            ImportStatus.Text = Loc.T("Uygulanıyor…", "Applying…", "Применение…");
+            var failed = await DiscordGuard.RunAsync(file.ApplyAsync);
+            ((MainWindow)Application.Current.MainWindow).ForgetHomePage();
+            if (failed.Count == 0)
+                Log.Notify(Loc.T("Dosyadaki ayarların hepsi uygulandı.", "All settings in the file were applied.", "Все настройки из файла применены."));
+            else
+                MessageBox.Show(Loc.T("Şunlar uygulanamadı, kalanlar uygulandı:", "These couldn't be applied; the rest were:", "Не удалось применить (остальное применено):")
+                                + $"\n\n{string.Join("\n", failed.Select(f => $"•  {f}"))}", "DucKING", MessageBoxButton.OK, MessageBoxImage.Warning);
+        });
+    }
+
+    private static string SettingsFilter => Loc.T("DucKING ayar dosyası", "DucKING settings file", "Файл настроек DucKING") + " (*.json)|*.json";
+
+    private async Task RunFileActionAsync(Func<Task> action)
+    {
+        ExportButton.IsEnabled = ImportButton.IsEnabled = false;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Ayar dosyası işlemi başarısız", ex);
+            Log.Notify(ex.Message, isError: true);
+        }
+        finally
+        {
+            ImportStatus.Text = "";
+            ExportButton.IsEnabled = ImportButton.IsEnabled = true;
+        }
     }
 
     private async void CheckUpdate_Click(object sender, RoutedEventArgs e)

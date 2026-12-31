@@ -81,11 +81,18 @@ Root: HKLM; Subkey: "SOFTWARE\DucKING"; ValueType: string; ValueName: "Language"
 ; çalıştırılır ve Windows bunu 740 ("yükseltme gerekiyor") hatasıyla reddeder; runascurrentuser ile
 ; kurulumun zaten sahip olduğu yönetici yetkisiyle, ikinci bir UAC onayı olmadan başlatılır.
 Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent runascurrentuser
+; Programın içinden güncellemede (Core/Updater.cs: /SILENT /UPDATE=1) kurulum bitince DucKING yeniden açılır.
+Filename: "{app}\{#MyAppExe}"; Flags: nowait skipifnotsilent runascurrentuser; Check: IsAppUpdate
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 
 [Code]
+function IsAppUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
 // Dosyalar silinmeden önce DucKING'in kendi temizliğini çalıştırır: DPI servisleri, ProxiFyre ve
 // güvenlik duvarı kuralı her zaman kaldırılır; ayarlar kullanıcı isterse geri alınır.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

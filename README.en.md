@@ -47,15 +47,17 @@ You don't need to install .NET; the app ships with its own runtime.
 
 | | |
 | --- | --- |
-| **Home** | Tiles you can move and resize to 1×1, 2×1 or 2×2: DNS speeds, DPI status, live ping, GPU temperature, one-click gamer mode. |
-| **Gaming DNS** | Measures 6 providers (Cloudflare, Google, Quad9, AdGuard, OpenDNS, Control D) with real DNS queries, sets the fastest one for your connection with one click and turns on encrypted DNS (DoH) on Windows 11. Warns you if your ISP's DNS returns a fake address for Discord. |
-| **DPI bypass** | Installs GoodbyeDPI, zapret or ByeDPI (with ProxiFyre) as a Windows service that starts with your PC. Includes presets for Turkish ISPs and for Russia. **Find the best preset** tries the presets one by one and installs the one that opens Discord, YouTube and Roblox best. |
+| **Home** | Tiles you can move and resize to 1×1, 2×1 or 2×2: DNS speeds, DPI status, live ping, GPU temperature, one-click gamer mode. If your display is stuck at a low refresh rate or Windows has undone a tweak made by DucKING, it tells you here and fixes it with one click. |
+| **Gaming DNS** | Measures 6 providers (Cloudflare, Google, Quad9, AdGuard, OpenDNS, Control D) with real DNS queries, sets the fastest one for your connection with one click and turns on encrypted DNS (DoH) on Windows 11. Warns you if your ISP's DNS returns a fake address for Discord. You can add your own DNS too. |
+| **DPI bypass** | Installs GoodbyeDPI, zapret or ByeDPI (with ProxiFyre) as a Windows service that starts with your PC. Includes presets for Turkish ISPs and for Russia. **Find the best preset** tries the presets of all three tools one by one and installs the one that opens Discord, YouTube and Roblox best. With the **block watcher** on, DucKING stays next to the clock and tells you if Discord stops opening. |
+| **Game servers** | Measures your ping, jitter and packet loss to Counter-Strike 2, Fortnite and Overwatch 2 servers. |
 | **Games** | Finds your games in Steam, Epic and Riot libraries and writes ready-made graphics profiles into the game's own settings file, backing up the original first. Click a card to see a table of every setting (anti-aliasing, shadows, textures…) with its current and profile value. |
-| **Hardware** | GPU temperature, usage and VRAM, CPU usage and clock speed, memory. No extra driver; it reads Windows' own data. |
+| **Hardware** | GPU temperature, usage and VRAM, CPU usage and clock speed, memory, display refresh rates. No extra driver; it reads Windows' own data. |
 | **Performance** | Ultimate Performance power plan, Game Mode, background game recording (Game DVR), network throttling, Nagle's algorithm, mouse acceleration, HAGS and more. |
 | **Ads and privacy** | Bing search in the Start menu, ads and suggestions, Copilot, Recall, Widgets and telemetry. |
 | **Startup and apps** | Turns off startup programs the same way Task Manager does, and removes preinstalled apps like News, Clipchamp and Teams (Xbox apps are left alone). |
 | **Discord restart** | When a DNS or DPI setting changes, an open Discord is closed and reopened afterwards so the new setting takes effect right away. |
+| **Move your settings** | Saves your tweaks, DNS, DPI tool, game profiles and home page layout to a single file and loads them back after reinstalling Windows or on another PC. |
 
 ## Screenshots
 
@@ -72,12 +74,13 @@ You don't need to install .NET; the app ships with its own runtime.
 - **Every setting can be reverted.** The original of every changed value is kept in
   `C:\ProgramData\DucKING\backup.json` and restored when you turn the setting off. One-click gamer mode
   can create a system restore point first.
-- **Clean uninstall.** Uninstalling removes the DPI services, ProxiFyre and the firewall rule, and can
-  also restore the performance, privacy, DNS and game settings DucKING changed.
+- **Clean uninstall.** Uninstalling removes the DPI services, ProxiFyre, the firewall rule and the startup
+  task, and can also restore the performance, privacy, DNS and game settings DucKING changed.
 - **No data collection.** DucKING has no telemetry or analytics. It only goes online for: the DNS
   speed test, pinging discord.com, the DNS block check, checking GitHub for a new release and profile
-  files (it only notifies you and never installs anything by itself), and checking whether sites open
-  during "Find the best preset".
+  files (it only notifies you; a new version is downloaded only when you press "Download and install"),
+  checking whether sites open during "Find the best preset", pinging servers on the "Game servers" page,
+  and checking whether Discord opens if the block watcher is on.
 - **Antivirus warnings.** GoodbyeDPI and zapret use the WinDivert driver to process packets, which some
   antivirus programs wrongly flag as a threat. All bundled tools are open source and listed below.
 
@@ -145,7 +148,7 @@ src/DucKING/
   Views/             Pages
   Tools/             Bundled DPI tools
 installer/           Inno Setup script
-tests/               Revert, backup and folder permission tests (dotnet test)
+tests/               Revert, backup, folder permission and input validation tests (dotnet test)
 ```
 
 ## Credits and license

@@ -3,7 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:DucKING.Views"
              xmlns:core="clr-namespace:DucKING.Core">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <DockPanel>
+    <!-- İşlem sürerken sayfa kapalıdır; durum ve Durdur düğmesi onun dışında kalır. -->
+    <Border x:Name="BusyBar" DockPanel.Dock="Bottom" Visibility="Collapsed" Background="{StaticResource Surface2}"
+            BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="36,12">
+        <Grid>
+            <TextBlock x:Name="BusyText" FontSize="13.5" VerticalAlignment="Center" />
+            <Button x:Name="StopButton" Content="{core:Loc dpi.stop}" Padding="14,6" HorizontalAlignment="Right" Click="Stop_Click" />
+        </Grid>
+    </Border>
+    <ScrollViewer x:Name="Body" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,30,44,30">
             <TextBlock Text="{core:Loc dpi.title}" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
@@ -27,6 +36,22 @@
                     </StackPanel>
                     <Button Grid.Column="2" x:Name="RemoveButton" Content="{core:Loc common.remove}" Style="{StaticResource DangerButton}"
                             VerticalAlignment="Center" Click="Remove_Click" />
+                </Grid>
+            </Border>
+
+            <!-- Engel nöbetçisi -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" DataContext="{x:Static core:AppSettings.Current}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="{core:Loc watch.title}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{core:Loc watch.text}" Style="{StaticResource Dim}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <ToggleButton Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                                  IsChecked="{Binding BlockWatch, Mode=TwoWay}" AutomationProperties.Name="{core:Loc watch.title}" />
                 </Grid>
             </Border>
 
@@ -91,7 +116,6 @@
                 <Button x:Name="InstallButton" Content="{core:Loc dpi.install}" Style="{StaticResource PrimaryButton}" Padding="22,10" Click="Install_Click" />
                 <!-- Metni ve ipucu kodda (Loc.T) atanır. -->
                 <Button x:Name="FindButton" Padding="18,10" Margin="10,0,0,0" Click="Find_Click" />
-                <TextBlock x:Name="BusyText" Text="{core:Loc dpi.installing}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="14,0,0,0" Visibility="Collapsed" />
             </StackPanel>
 
             <Border CornerRadius="12" Padding="16,12" Margin="0,26,0,0" Background="{StaticResource WarningSoft}">
@@ -103,4 +127,5 @@
             </Border>
         </StackPanel>
     </ScrollViewer>
+    </DockPanel>
 </UserControl>

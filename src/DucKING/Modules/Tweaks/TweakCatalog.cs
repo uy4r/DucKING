@@ -18,6 +18,9 @@ public static class TweakCatalog
         foreach (var tweak in All) tweak.Refresh();
     });
 
+    /// <summary>DucKING'in yaptığı ama artık geçerli olmayan ayarlar (ör. Windows güncellemesi eski hâline döndürmüştür).</summary>
+    public static IReadOnlyList<Tweak> Lost(IEnumerable<Tweak> tweaks) => tweaks.Where(t => t.HasBackup && !t.IsApplied).ToList();
+
     /// <summary>Önerilen ve henüz uygulanmamış ayarları sırayla uygular.</summary>
     public static async Task<int> ApplyRecommendedAsync(IEnumerable<Tweak> tweaks)
     {

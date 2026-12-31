@@ -105,7 +105,7 @@ public static class DpiService
 
     public static IReadOnlyList<DpiTool> Tools { get; } = [GoodbyeDpi, Zapret, ByeDpi];
 
-    private const int ByeDpiPort = 1080;
+    internal const int ByeDpiPort = 1080;
 
     /// <summary>Başka DPI araçlarının kurduğu ve WinDivert'i kullanan yaygın servis adları.</summary>
     private static readonly string[] LegacyServices = ["zapret2", "winws1", "winws2"];
@@ -160,6 +160,11 @@ public static class DpiService
             ? args.Replace(" --new ", $"{ZapretExclude} --new ", StringComparison.Ordinal) + ZapretExclude
             : args + $" --blacklist \"{Path.Combine(tool.InstallDir, tool.ListFile)}\"";
     }
+
+    /// <summary>Kurulu aracın seçeneği (bkz. <see cref="BuildArguments"/>) açık mı.</summary>
+    public static bool GetOption(DpiStatus status) => status.Tool == ByeDpi
+        ? ProxiFyre.IncludesBrowsers
+        : status.Arguments?.Contains(status.Tool == Zapret ? ZapretExclude : " --blacklist ", StringComparison.Ordinal) == true;
 
     /// <summary>Kurulu presetin adını bulur (ek parametreler kurulumda eklendiğinden içerme ile bakılır).</summary>
     public static DpiPreset? FindPreset(DpiTool tool, string? arguments)
@@ -260,7 +265,7 @@ public static class DpiService
     }
 
     /// <summary>Sürücü servisi; bir sonraki araç kendi WinDivert sürümünü yükleyebilsin diye silinir.</summary>
-    private static void UnloadDriver()
+    internal static void UnloadDriver()
     {
         foreach (var driver in new[] { "WinDivert", "WinDivert14" })
         {
